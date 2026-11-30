@@ -530,6 +530,7 @@ Live application e7a0740 (review of Claude 1fb58e6), production dpl_7yQApJJNVUB3
 
 ## 2026-11-30 — [Codex] SEO remediation
 - [x] Review report against real website/GBP/GSC and prepare website corrections.
-- [ ] Verify staged release and promote exact complete-source build.
-- [ ] Apply owner-approved GBP SEO description and Google recrawl requests, then observe later indexing; approval currently pending.
+- [x] Verify staged release and promote exact complete-source build. — [Codex] 2026-11-30: Explicitly approved and live.
+- [x] Apply approved GBP description and six Google recrawl requests. — [Codex] 2026-11-30: Saved/requests accepted.
+- [ ] Observe later Google indexing/canonical and GBP-review outcomes; do not claim ranking recovery or resubmit daily.
 - [ ] Owner invites real customers to review; never send without explicit instruction.
