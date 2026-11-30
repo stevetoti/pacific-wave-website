@@ -527,3 +527,9 @@ Live application e7a0740 (review of Claude 1fb58e6), production dpl_7yQApJJNVUB3
 ## 2026-11-21 — [Codex] Returning-student checkout
 - [x] Fix and release existing-account handoff/direct payment, verify actual live Stripe checkout, expire test session and remove synthetic records. — [Codex] 2026-11-21: appd5ba468 live; paidtransaction not submitted.
 - [ ] Repeat the unrelated full desktop marketing walkthrough when browser/page-load execution is stable; earlier staged and live mobile public suites passed.
+
+## 2026-11-30 — [Codex] SEO remediation
+- [x] Review report against real website/GBP/GSC and prepare website corrections.
+- [ ] Verify staged release and promote exact complete-source build.
+- [ ] Apply owner-approved GBP SEO description and Google recrawl requests, then observe later indexing; approval currently pending.
+- [ ] Owner invites real customers to review; never send without explicit instruction.

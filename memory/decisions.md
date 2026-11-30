@@ -330,3 +330,6 @@ Owner wants Zoom cloud share links without downloading, with YouTube retained fo
 
 ## 2026-11-21 — [Codex] Returning students reuse details
 An existing student selecting a new paid course proceeds directly to payment using their own saved profile/prior-order contact, with only a pending server-priced/idempotent order. Collect required contact only if missing. No automatic charge or paid/granted access. Preserve original account/password and course through sign-in/reset.
+
+## 2026-11-30 — [Codex] SEO priorities and truthful reporting
+Improve existing service URLs rather than duplicate thin pages. Empty alt remains correct for decorative art; article covers receive authored text/title fallback. Reviews must reflect genuine experiences without incentives or positive-only selection. Google cached indexing issues and live fetch success are separate signals; do not claim current compromise or guaranteed ranking. Preserve private training noindex/access gates.

@@ -173,6 +173,12 @@ export default function Footer() {
                 </a>
               </motion.div>
             </div>
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-gray-300">
+              Worked with us?{' '}
+              <a href="https://g.page/r/CT3pKOYTNPsEEBM/review" target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline decoration-vibrant-orange underline-offset-4 hover:text-vibrant-orange focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vibrant-orange">
+                Share your honest experience on Google
+              </a>.
+            </p>
           </motion.div>
 
           {/* Company Links */}

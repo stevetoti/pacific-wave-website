@@ -9,7 +9,7 @@ export default function ArticleCard({ post }: { post: BlogPost }) {
   return (
     <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg" data-article-card>
       <Link href={href} className="relative block aspect-[16/10] overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vibrant-orange" tabIndex={-1} aria-hidden="true">
-        <BlogImage src={getBlogCover(post)} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw" className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
+        <BlogImage src={getBlogCover(post)} alt={post.image_alt?.trim() || `Editorial illustration for ${post.title}`} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw" className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <p className="mb-3 text-xs font-semibold text-vibrant-orange">{post.category || 'Insights'} <span className="font-normal text-slate-500"> · {post.read_time || calculateReadingTime(post.content || '')}</span></p>

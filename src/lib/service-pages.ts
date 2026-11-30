@@ -550,122 +550,115 @@ export const servicePages: ServicePageData[] = [
       'Social media marketing and online advertising from Port Vila — measured in enquiries and sales, not likes.',
   },
   {
-    slug: 'seo',
-    label: 'SEO Services',
-    h1: 'SEO Services in Vanuatu & the Pacific Islands',
-    metaDescription:
-      'SEO services in Vanuatu and the Pacific Islands. Local SEO for Pacific businesses: rank on Google, win the map pack, and reach customers before competitors do.',
-    keywords: [
-      'SEO services Vanuatu',
-      'SEO Pacific Islands',
-      'local SEO Pacific businesses',
-      'search engine optimization Vanuatu',
-      'Google ranking Port Vila',
+    "slug": "seo",
+    "label": "SEO Services",
+    "h1": "SEO Services in Vanuatu & the Pacific Islands",
+    "metaDescription": "SEO services from Port Vila for Vanuatu businesses. Website audits, Google Business Profile support, useful content and reporting on search enquiries.",
+    "keywords": [
+      "SEO services Vanuatu",
+      "local SEO Port Vila",
+      "search engine optimisation Vanuatu",
+      "Google Business Profile Vanuatu",
+      "SEO Pacific Islands"
     ],
-    serviceType: 'Search Engine Optimization',
-    heroBadge: 'SEO Services',
-    heroSubtitle:
-      'Local SEO for Pacific businesses — practical search engine optimisation that puts you in front of customers in Vanuatu and travellers overseas at the moment they search.',
-    gradient: 'from-orange-500 to-red-500',
-    icon: '🔍',
-    intro: [
-      'When someone searches "accountant Port Vila", "Vanuatu tours", or "hardware store near me", Google decides who gets that customer. SEO — search engine optimisation — is the work of making sure it is you. In smaller Pacific markets this is a genuine opportunity: many local businesses have weak or non-existent search presence, so a business that does SEO properly can own its category in a way that is nearly impossible in Sydney or Auckland.',
-      'Local SEO for Pacific businesses has two distinct battlegrounds. The first is local: your Google Business Profile, the map results, reviews, and the searches people in Vanuatu make every day. The second, for tourism and export businesses, is international: the traveller in Brisbane searching "things to do in Port Vila", or the overseas buyer looking for Pacific suppliers. Each needs its own strategy, and we build both from Port Vila — with first-hand knowledge of the market being searched for.',
-      'Our SEO services are deliberately unglamorous: getting the technical foundations of your site right so Google can read it, writing pages that genuinely answer what your customers search for, building out your Google Business Profile, and earning credible links and reviews. No tricks, no "guaranteed #1" promises — just the steady, compounding work that moves rankings and keeps them.',
+    "serviceType": "Search Engine Optimization",
+    "heroBadge": "Local SEO · Port Vila · Vanuatu",
+    "heroSubtitle": "Help customers find your business on Google Search and Maps, with practical website improvements, an accurate business profile and useful local content.",
+    "gradient": "from-orange-500 to-red-500",
+    "icon": "🔍",
+    "intro": [
+      "Pacific Wave Digital provides SEO services from Port Vila for businesses in Vanuatu and across the Pacific. We help you identify the services customers search for, improve the pages that explain those services, and make it easier for visitors to call, send an enquiry or request a quote.",
+      "A local customer searching for an accountant in Port Vila has a different need from a traveller in Australia planning a Vanuatu holiday. We separate local and overseas searches, agree the locations that matter to your business and measure each market in context. A ranking measured overseas does not describe every customer’s local search results.",
+      "We begin with the website and Google Business Profile you already have. The work may include crawl and indexing checks, better service information, accurate contact details, descriptive images, relevant internal links and a straightforward way to request genuine customer reviews. Google controls indexing and ranking; we agree the work and how results will be measured before you commit."
     ],
-    benefitsHeading: 'What our SEO work covers',
-    benefitsIntro:
-      'A complete approach — technical, content, and local — because rankings come from all three.',
-    benefits: [
+    "benefitsHeading": "What our SEO work covers",
+    "benefitsIntro": "A practical scope built around your services, your customers and the search data available for your business.",
+    "benefits": [
       {
-        icon: '🧱',
-        title: 'Technical foundations',
-        description:
-          'Site speed, mobile performance, indexing, sitemaps, and structured data — the plumbing Google requires before it will rank anyone.',
+        "icon": "🧱",
+        "title": "Website and indexing audit",
+        "description": "Check whether important pages load, can be crawled and indexed, and use the right page titles, canonical addresses, sitemap entries and image descriptions."
       },
       {
-        icon: '📍',
-        title: 'Local SEO & Google Business Profile',
-        description:
-          'Your profile built out, categories and photos optimised, and a review strategy — so you show up in the map results local customers actually click.',
+        "icon": "📍",
+        "title": "Google Business Profile support",
+        "description": "Review your real business category, service area, hours, contact details and services. Prepare accurate updates and genuine review requests for your approval."
       },
       {
-        icon: '📝',
-        title: 'Content that answers searches',
-        description:
-          'Service pages and articles written around what your customers really type into Google — in Vanuatu and in your overseas markets.',
+        "icon": "📝",
+        "title": "Useful service pages",
+        "description": "Improve the pages that explain what you offer, where you work, what customers need to prepare and how to contact you. Strengthen existing pages before adding new ones."
       },
       {
-        icon: '🌐',
-        title: 'International visibility for tourism',
-        description:
-          'Targeting the searches travellers make while planning a Pacific trip, so your business is on the shortlist before they ever land in Vila.',
+        "icon": "🌐",
+        "title": "Local and overseas search intent",
+        "description": "Distinguish searches made in Vanuatu from overseas planning and buying searches, particularly for tourism, exports and services delivered across the Pacific."
       },
       {
-        icon: '🔗',
-        title: 'Credible links & citations',
-        description:
-          'Listings and links from directories, industry sites, and partners that tell Google your business is real and established.',
+        "icon": "🔗",
+        "title": "Relevant links and business citations",
+        "description": "Check business details on suitable directories and partner websites, and connect related services, project examples and articles with clear internal links."
       },
       {
-        icon: '📈',
-        title: 'Honest measurement',
-        description:
-          'Rankings, traffic, and — most importantly — enquiries from search, reported monthly so you can see the compounding return.',
-      },
+        "icon": "📈",
+        "title": "Search and enquiry reporting",
+        "description": "Use available Search Console data and agreed enquiry tracking to report clicks, impressions, relevant queries and customer actions. Label the date and location of ranking checks."
+      }
     ],
-    processIntro:
-      'SEO is a campaign, not a switch. Here is how we run it.',
-    process: [
+    "processIntro": "Start with a verified baseline, fix the most important gaps and review progress against the same measures.",
+    "process": [
       {
-        step: '01',
-        title: 'Audit & keyword research',
-        description:
-          'We find out exactly what your customers search for, where you currently rank, and what is holding your site back.',
+        "step": "01",
+        "title": "Confirm your services and market",
+        "description": "Agree the customers, services and locations you want to reach. Review existing pages, business listings and the search data your account can access."
       },
       {
-        step: '02',
-        title: 'Fix the technical base',
-        description:
-          'Speed, mobile experience, indexing, and structured data corrected first — quick wins that everything else builds on.',
+        "step": "02",
+        "title": "Fix the important website gaps",
+        "description": "Prioritise access and indexing problems, unclear service information, page metadata, image descriptions and the route from search result to enquiry."
       },
       {
-        step: '03',
-        title: 'Build content & local presence',
-        description:
-          'Pages targeting your commercial keywords, plus a fully optimised Google Business Profile and review pipeline.',
+        "step": "03",
+        "title": "Improve local information and content",
+        "description": "Prepare accurate profile updates, useful service content and a neutral review-request process. You approve public business-profile changes before they are applied."
       },
       {
-        step: '04',
-        title: 'Earn authority & report',
-        description:
-          'Ongoing links, citations, and content — with monthly reporting on rankings, traffic, and the enquiries search now sends you.',
-      },
+        "step": "04",
+        "title": "Measure and refine",
+        "description": "Compare search visibility and enquiries over an agreed period. Explain what changed, what remains uncertain and which work is worth doing next."
+      }
     ],
-    faqs: [
+    "faqs": [
       {
-        question: 'How long does SEO take to show results in Vanuatu?',
-        answer:
-          'Expect early movement within a few months and meaningful results over six to twelve — SEO compounds rather than spikes. The encouraging news is that competition in many Pacific niches is light, so well-executed work often moves rankings faster here than it would in a large overseas market.',
+        "question": "How long does SEO take to show results in Vanuatu?",
+        "answer": "There is no fixed timetable. Google needs to crawl and assess changes, while competition, your existing website and the searches being measured also affect results. We agree a baseline and review period, report the work completed and distinguish early changes from sustained improvements."
       },
       {
-        question: 'Can you guarantee a #1 ranking on Google?',
-        answer:
-          'No — and you should be wary of anyone who says they can, because Google’s results are not for sale that way. What we can guarantee is honest, proven work: technical fixes, genuinely useful content, and local signals, with transparent monthly reporting on exactly where you stand.',
+        "question": "Can you guarantee a #1 ranking on Google?",
+        "answer": "No. Google controls its results, and local rankings also depend on the searcher’s location and competing businesses. We can commit to an agreed scope, accurate work and clear reporting, rather than a ranking position we cannot control."
       },
       {
-        question: 'Is SEO worth it for a small local business?',
-        answer:
-          'Often it is the single best-value marketing a small business can do, because a good ranking keeps sending customers month after month without ongoing ad spend. A strong Google Business Profile alone can transform how often local customers find and call you.',
+        "question": "What is included in a local SEO audit for a Port Vila business?",
+        "answer": "We review important website pages, crawl and indexing signals, titles, descriptions, images, internal links and enquiry paths. With the appropriate account access, we also review your Google Business Profile and Search Console data. The findings identify priorities and the work proposed for your approval."
       },
       {
-        question: 'Can you help my tourism business rank for overseas searches?',
-        answer:
-          'Yes. We target the searches travellers make while planning — destination questions, activity searches, comparison queries — so your site is part of their research long before they arrive in Vanuatu.',
+        "question": "Do I need a new website to improve my Google visibility?",
+        "answer": "Not necessarily. We first check the pages and account setup you already have. Improving existing service information, resolving an indexing issue or completing accurate business details may be more useful than rebuilding the site or creating duplicate pages."
       },
+      {
+        "question": "Can you help us get Google reviews?",
+        "answer": "We can prepare your official review link, a QR code and a short message inviting customers to describe their genuine experience. Reviews must come from real customers; we do not write reviews for them, offer rewards or ask only for positive feedback."
+      },
+      {
+        "question": "Can you support searches from outside Vanuatu?",
+        "answer": "Yes. We can scope content for visitors researching a Vanuatu trip, overseas buyers or customers using services delivered across the Pacific. Those searches are measured separately from local map results, and the target countries and services are agreed at the start."
+      }
     ],
-    cardDescription:
-      'Local SEO for Pacific businesses — own the searches your customers make, in Vanuatu and overseas.',
+    "furtherReading": {
+      "label": "A practical Google Business Profile checklist for Vanuatu businesses",
+      "href": "/blog/pwd-weekly-2026-11-16"
+    },
+    "cardDescription": "Website audits, useful service content and Google Business Profile support for Vanuatu and Pacific businesses, with clear search and enquiry reporting."
   },
   {
     slug: 'ecommerce',
