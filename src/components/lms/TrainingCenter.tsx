@@ -10,6 +10,7 @@ import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 import ZoomRecording from "./ZoomRecording";
 import YouTubeRecordings from "./YouTubeRecordings";
+import DriveRecording from "./DriveRecording";
 import { liveRecordingPending } from "@/lib/lms/lesson-recording";
 import { CourseText, useCourseLanguage } from '@/components/lms/CourseLanguage';
 
@@ -1249,7 +1250,7 @@ function TrainingCenterContent({
                             )}
                             <h2>{t(active.title)}</h2>
                             {active.published && active.meeting_url && ["paid", "granted"].includes(courseOrder?.status || "") && (
-                              <ZoomClassroom key={active.id} lessonId={active.id} meetingUrl={active.meeting_url} title={t(active.title)} courseTitle={t(current.title)} artwork={classImage(current, active, lessons.findIndex(l => l.id === active.id)) || programs[current.slug]?.image || "/images/training/hero.webp"} schedule={active.starts_at ? when(active.starts_at, language) : undefined} classNumber={active.position} />
+                              <ZoomClassroom key={active.id} lessonId={active.id} meetingUrl={active.meeting_url} embeddedAvailable={active.embedded_zoom_available} title={t(active.title)} courseTitle={t(current.title)} artwork={classImage(current, active, lessons.findIndex(l => l.id === active.id)) || programs[current.slug]?.image || "/images/training/hero.webp"} schedule={active.starts_at ? when(active.starts_at, language) : undefined} classNumber={active.position} />
                             )}
                             {!["paid", "granted"].includes(
                               courseOrder?.status || "",
@@ -1318,6 +1319,8 @@ function TrainingCenterContent({
                                 )}
                                 <ZoomRecording lesson={active} />
                                 <YouTubeRecordings key={active.id} lesson={active} />
+                                <DriveRecording key={`drive-${active.id}`} url={active.drive_recording_url}
+                                  thumbnail={classImage(current, active, lessons.findIndex(l => l.id === active.id))} title={active.title} />
                                 <div className="lms-prose">
                                   {t(active.content)}
                                 </div>

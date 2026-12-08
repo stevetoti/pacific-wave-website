@@ -1,5 +1,6 @@
 "use client";
 import { useState } from 'react';
+import { driveRecordingLinks } from '@/lib/lms/drive-recording';
 import { authFetch } from '@/lib/auth-fetch';
 import { supabase } from '@/lib/supabase';
 import { hasZoomRecording, parseZoomRecording } from '@/lib/lms/zoom-recordings';
@@ -11,7 +12,7 @@ export default function LessonRecordingsEditor({ lesson, privateSessions, onSave
   lesson: Lesson; privateSessions: boolean; onSaved: () => Promise<void>;
 }) {
   const [path, setPath] = useState(lesson.recording_path || '');
-  const [published, setPublished] = useState(lesson.recordings_published !== false && Boolean(path || lessonYouTubeIds(lesson).length || hasZoomRecording(lesson)));
+  const [published, setPublished] = useState(lesson.recordings_published !== false && Boolean(path || lessonYouTubeIds(lesson).length || hasZoomRecording(lesson) || lesson.drive_recording_url));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -29,6 +30,8 @@ export default function LessonRecordingsEditor({ lesson, privateSessions, onSave
     setBusy(true); setError(''); setMessage('');
     try {
       const fields = new FormData(form);
+      const driveInput = String(fields.get('drive_recording_url') || '').trim();
+      if (driveInput && !driveRecordingLinks(driveInput)) throw Error('Paste a link to a specific Google Drive video file.');
       const zoomInput = String(fields.get('zoom_recording_url') || '').trim();
       const zoomUrl = zoomInput ? parseZoomRecording(zoomInput) : '';
       if (zoomInput && !zoomUrl) throw Error('Enter a valid HTTPS Zoom cloud recording share or play link.');
@@ -38,7 +41,7 @@ export default function LessonRecordingsEditor({ lesson, privateSessions, onSave
       const parsed = links.map(parseYouTubeRecording);
       if (parsed.some(v => !v)) throw Error('Enter a valid YouTube video link or 11-character ID for every part.');
       const ids = Array.from(new Set(parsed.filter((v): v is string => v !== null)));
-      const d = await request({ action: 'recordings', lesson_id: lesson.id, course_id: lesson.course_id, youtube_ids: ids, recording_path: path, zoom_recording_url: zoomUrl, zoom_recording_passcode: zoomPasscode, publish: intent === 'publish' });
+      const d = await request({ action: 'recordings', lesson_id: lesson.id, course_id: lesson.course_id, youtube_ids: ids, recording_path: path, zoom_recording_url: zoomUrl, zoom_recording_passcode: zoomPasscode, ...(privateSessions ? {} : { drive_recording_url: driveInput }), publish: intent === 'publish' });
       setPublished(d.published); setDirty(false);
       setMessage(d.published ? 'Recordings published. Approved students can now watch them in this class.' : 'Recording draft saved. Students cannot watch it until you publish.');
       await onSaved();
@@ -59,6 +62,10 @@ export default function LessonRecordingsEditor({ lesson, privateSessions, onSave
           <label>Recording passcode<input name="zoom_recording_passcode" maxLength={100} autoComplete="off" defaultValue={lesson.zoom_recording_passcode || ''} /></label>
         </fieldset>
         <YouTubeRecordingFields lesson={lesson} />
+        <label>Google Drive video link
+          <input name="drive_recording_url" type="url" maxLength={500} defaultValue={lesson.drive_recording_url || ""} placeholder="https://drive.google.com/file/d/…/view" />
+        </label>
+        <p className="lms-muted">Keep class files Restricted in Drive and share them with your enrolled viewers. The saved lesson thumbnail appears on the recording card.</p>
       </>}
       <h3>{privateSessions ? 'Private recording upload' : 'Or upload a recording'}</h3>
       <p className="lms-muted">MP4 or WebM, up to 500 MB. Uploading prepares a draft; click Publish recordings when ready.</p>

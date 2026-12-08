@@ -20,7 +20,7 @@ export async function GET(request: Request) {
         .maybeSingle(),
       db
         .from("pwd_lms_orders")
-        .select("id,course_id,name,phone")
+        .select("id,course_id,name,phone,status")
         .eq("user_id", user.id)
         .order("created_at"),
     ]);
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
           db.from("pwd_lms_courses").select("*").in("id", ids),
           db
             .from("pwd_lms_lessons")
-            .select("id,course_id,title,starts_at,published,order_id,quiz")
+            .select("id,course_id,title,starts_at,published,order_id,quiz,meeting_url")
             .in("course_id", ids)
             .or(
               `order_id.is.null,order_id.in.(${orders.map((o) => o.id).join(",")})`,
@@ -76,6 +76,10 @@ export async function GET(request: Request) {
           starts_at: l.starts_at,
           published: l.published,
           has_quiz: Array.isArray(l.quiz) && l.quiz.length > 0,
+          meeting_url: l.published && orders.some((o) =>
+            o.course_id === l.course_id && (!l.order_id || o.id === l.order_id) &&
+            ["paid", "granted"].includes(o.status)
+          ) ? l.meeting_url : "",
         }));
     return json({
       profile: { ...profile, avatar_path: undefined, user_id: undefined },

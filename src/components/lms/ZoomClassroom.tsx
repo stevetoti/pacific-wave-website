@@ -11,6 +11,7 @@ import "./zoom-classroom.css";
 type ClassroomProps = {
   lessonId: string;
   meetingUrl: string;
+  embeddedAvailable?: boolean;
   title: string;
   courseTitle: string;
   artwork: string;
@@ -18,7 +19,7 @@ type ClassroomProps = {
   classNumber: number;
 };
 const fallbackArtwork = "/images/training/hero.webp";
-export default function ZoomClassroom({ lessonId, meetingUrl, title, courseTitle, artwork, schedule, classNumber }: ClassroomProps) {
+export default function ZoomClassroom({ lessonId, meetingUrl, embeddedAvailable, title, courseTitle, artwork, schedule, classNumber }: ClassroomProps) {
   const { t } = useCourseLanguage();
   const [state, setState] = useState<"idle" | "loading" | "open">("idle");
   const [error, setError] = useState("");
@@ -57,7 +58,7 @@ export default function ZoomClassroom({ lessonId, meetingUrl, title, courseTitle
   async function connect() {
     setError(""); setState("loading");
     try {
-      const response = await authFetch("/api/lms-zoom", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId }) });
+      const response = await authFetch("/api/lms-zoom", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId }), signal: AbortSignal.timeout(12000) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not open the classroom.");
       if (!mounted.current) return;
@@ -75,8 +76,8 @@ export default function ZoomClassroom({ lessonId, meetingUrl, title, courseTitle
       <h3>{t(title)}</h3>
       <p>{t(courseTitle)}</p>
       <div className="pwd-live-actions">
-        {embeddable && <button ref={trigger} className="lms-button" disabled={state === "loading"} onClick={connect}><CourseText text={state === "loading" ? "Opening classroom…" : "Join inside dashboard"} /></button>}
-        <a className="lms-button secondary" href={meetingUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} /><CourseText text={embeddable ? "Open in Zoom" : "Join live class"} /></a>
+        <a className="lms-button" href={meetingUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} /><CourseText text={embeddable ? "Open in Zoom" : "Join live class"} /></a>
+        {embeddable && embeddedAvailable && <button ref={trigger} className="lms-button secondary" disabled={state === "loading"} onClick={connect}><CourseText text={state === "loading" ? "Opening classroom…" : "Join inside dashboard"} /></button>}
       </div>
       {error && state !== "open" && <p role="alert"><CourseText text={error} /></p>}
     </div>

@@ -29,7 +29,7 @@
         success: function () {
           status.style.display = "none";
           ZoomMtg.join({
-            sdkKey: data.sdkKey, signature: data.signature,
+            signature: data.signature,
             meetingNumber: data.meetingNumber, passWord: data.passWord,
             userName: data.userName,
             success: function () { status.style.display = "none"; },

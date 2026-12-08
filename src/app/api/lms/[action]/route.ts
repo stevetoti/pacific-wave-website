@@ -3,6 +3,9 @@ import { studentZoomRecording, zoomRecordingUrlSchema, zoomRecordingPasscodeSche
 import { isCompletedOctoberCourse } from "@/lib/lms/cohort-registration";
 import { guardPublicForm } from "@/lib/security/form-guard";
 import { clientIpFromHeaders } from "@/lib/security/turnstile";
+import { driveRecordingLinks } from "@/lib/lms/drive-recording";
+import { hasEmbeddedZoomCredentials } from "@/lib/server/zoom";
+import { zoomMeetingNumber } from "@/lib/lms/zoom";
 import { liveRecordingPending } from "@/lib/lms/lesson-recording";
 import { workshopRecordingPending } from "@/lib/lms/blp-workshop";
 import { accountSchema } from "@/lib/lms/signup";
@@ -164,11 +167,16 @@ export async function GET(request: Request, context: Context) {
           )
           .order("position"),
       ) as Lesson[];
+      const embeddedZoomEnabled = hasEmbeddedZoomCredentials();
       const lessons = rows.map((l) => ({
         ...l,
         ...studentZoomRecording(l, order.status),
         recording_path: "",
         zoom_passcode: "",
+        embedded_zoom_available: embeddedZoomEnabled &&
+          ["paid", "granted"].includes(order.status) && l.published &&
+          Boolean(zoomMeetingNumber(l.meeting_url)) &&
+          (!l.meeting_url.includes("pwd=") || Boolean(l.zoom_passcode)),
         has_recording:
           ["paid", "granted"].includes(order.status) &&
           l.published &&
@@ -181,6 +189,10 @@ export async function GET(request: Request, context: Context) {
           ["paid", "granted"].includes(order.status) && l.published
             && l.recordings_published !== false ? l.youtube_ids || []
             : [],
+        drive_recording_url:
+          ["paid", "granted"].includes(order.status) && l.published &&
+          l.recordings_published !== false && !course.private_sessions
+            ? l.drive_recording_url || "" : "",
         youtube_id:
           ["paid", "granted"].includes(order.status) && l.published
             && l.recordings_published !== false ? l.youtube_id
@@ -758,7 +770,7 @@ export async function POST(request: Request, context: Context) {
           }),
           z.object({ action: z.literal("course"), value: courseSchema }),
           z.object({ action: z.literal("lesson"), value: lessonSchema }),
-          z.object({ action: z.literal("recordings"), lesson_id: z.uuid(), course_id: z.uuid(), youtube_ids: z.array(z.string().regex(/^[A-Za-z0-9_-]{11}$/)).max(20), recording_path: z.string().regex(/^$|^[a-f0-9-]{36}\/[a-f0-9-]{36}\.(mp4|webm)$/), zoom_recording_url: zoomRecordingUrlSchema.optional(), zoom_recording_passcode: zoomRecordingPasscodeSchema.optional(), publish: z.boolean() }),
+          z.object({ action: z.literal("recordings"), lesson_id: z.uuid(), course_id: z.uuid(), youtube_ids: z.array(z.string().regex(/^[A-Za-z0-9_-]{11}$/)).max(20), recording_path: z.string().regex(/^$|^[a-f0-9-]{36}\/[a-f0-9-]{36}\.(mp4|webm)$/), zoom_recording_url: zoomRecordingUrlSchema.optional(), zoom_recording_passcode: zoomRecordingPasscodeSchema.optional(), drive_recording_url: z.string().trim().max(500).optional(), publish: z.boolean() }),
           z.object({ action: z.literal("recordings_unpublish"), lesson_id: z.uuid(), course_id: z.uuid() }),
           z.object({
             action: z.literal("banks"),
@@ -835,7 +847,7 @@ export async function POST(request: Request, context: Context) {
         return json({ success: true });
       }
       if (input.action === "recordings" || input.action === "recordings_unpublish") {
-        const lesson = checked(await db.from("pwd_lms_lessons").select("id,course_id,order_id,published,zoom_recording_url,zoom_recording_passcode").eq("id", input.lesson_id).eq("course_id", input.course_id).maybeSingle());
+        const lesson = checked(await db.from("pwd_lms_lessons").select("id,course_id,order_id,published,zoom_recording_url,zoom_recording_passcode,drive_recording_url").eq("id", input.lesson_id).eq("course_id", input.course_id).maybeSingle());
         if (!lesson) throw new HttpError(404, "Lesson not found in this course.");
         if (input.action === "recordings_unpublish") {
           checked(await db.from("pwd_lms_lessons").update({ recordings_published: false }).eq("id", lesson.id));
@@ -845,11 +857,14 @@ export async function POST(request: Request, context: Context) {
         const zoomUrl = input.zoom_recording_url ?? lesson.zoom_recording_url;
         const zoomPasscode = input.zoom_recording_passcode ?? lesson.zoom_recording_passcode;
         if (!zoomUrl && zoomPasscode) throw new HttpError(400, "Add the Zoom recording link or remove its passcode.");
-        if (course?.private_sessions && (!lesson.order_id || input.youtube_ids.length || zoomUrl)) throw new HttpError(400, "Mentorship recordings must use a private upload for the assigned student.");
+        const driveUrl = input.drive_recording_url ?? lesson.drive_recording_url;
+        const drive = driveUrl ? driveRecordingLinks(driveUrl) : null;
+        if (driveUrl && !drive) throw new HttpError(400, "Enter a Google Drive video file link.");
+        if (course?.private_sessions && (!lesson.order_id || input.youtube_ids.length || zoomUrl || drive)) throw new HttpError(400, "Mentorship recordings must use a private upload for the assigned student.");
         if (input.recording_path && !input.recording_path.startsWith(`${lesson.order_id || lesson.course_id}/`)) throw new HttpError(400, "Choose a recording uploaded for this course or student.");
-        if (input.publish && !input.youtube_ids.length && !input.recording_path && !zoomUrl) throw new HttpError(400, "Add a Zoom recording link, a YouTube link or upload a video before publishing.");
+        if (input.publish && !input.youtube_ids.length && !input.recording_path && !zoomUrl && !drive) throw new HttpError(400, "Add a recording link or upload a video before publishing.");
         if (input.publish && !lesson.published) throw new HttpError(400, "Publish the lesson in its settings first, then publish the recordings.");
-        checked(await db.from("pwd_lms_lessons").update({ youtube_ids: input.youtube_ids, youtube_id: input.youtube_ids[0] || "", recording_path: input.recording_path, zoom_recording_url: zoomUrl, zoom_recording_passcode: zoomPasscode, recordings_published: input.publish }).eq("id", lesson.id));
+        checked(await db.from("pwd_lms_lessons").update({ youtube_ids: input.youtube_ids, youtube_id: input.youtube_ids[0] || "", recording_path: input.recording_path, zoom_recording_url: zoomUrl, zoom_recording_passcode: zoomPasscode, drive_recording_url: drive?.view ?? "", recordings_published: input.publish }).eq("id", lesson.id));
         return json({ success: true, published: input.publish });
       }
       if (input.action === "recording_upload") {

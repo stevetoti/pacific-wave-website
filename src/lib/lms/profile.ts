@@ -46,6 +46,7 @@ export type LessonSummary = {
   starts_at: string | null;
   published: boolean;
   has_quiz: boolean;
+  meeting_url: string;
 };
 export const emptyProfile: StudentProfile = {
   full_name: "",

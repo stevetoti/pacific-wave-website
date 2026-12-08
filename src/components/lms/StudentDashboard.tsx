@@ -1,4 +1,5 @@
 "use client";
+import { zoomMeetingNumber } from "@/lib/lms/zoom";
 import {formatCourseDate} from "@/lib/lms/course-date";
 import { CourseText, useCourseLanguage } from "@/components/lms/CourseLanguage";
 import { useCallback, useEffect, useState } from "react";
@@ -168,7 +169,7 @@ export default function StudentDashboard({
     .filter(
       (l) =>
         l.starts_at &&
-        Date.parse(l.starts_at) >= asOf &&
+        Date.parse(l.starts_at) >= asOf - (l.meeting_url ? 90 * 60 * 1000 : 0) &&
         mine.some((o) => o.course_id === l.course_id),
     )
     .sort((a, b) => Date.parse(a.starts_at!) - Date.parse(b.starts_at!));
@@ -650,8 +651,13 @@ export default function StudentDashboard({
                             {time(l.starts_at!)} · {profile.timezone}
                           </span>
                         </div>
+                        <div className="sd-class-links">
+                          {zoomMeetingNumber(l.meeting_url) && (
+                            <a href={l.meeting_url} target="_blank" rel="noopener noreferrer"><CourseText text={"Open in Zoom"} /></a>
+                          )}
                         <Link href={courseLink(l.course_id)}><CourseText text={"Open course"} /><ArrowRight size={16} />
                         </Link>
+                        </div>
                       </div>
                     ))
                   : empty(

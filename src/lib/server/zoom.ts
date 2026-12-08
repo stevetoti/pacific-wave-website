@@ -1,6 +1,10 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { HttpError } from "./http";
+export function hasEmbeddedZoomCredentials() {
+  return Boolean(process.env.ZOOM_MEETING_SDK_CLIENT_ID && process.env.ZOOM_MEETING_SDK_CLIENT_SECRET);
+}
+
 /** Attendee-only, meeting-bound signature. The client cannot choose its role or meeting. */
 export function zoomAttendeeSignature(meetingNumber: string, now = Date.now()) {
   const sdkKey = process.env.ZOOM_MEETING_SDK_CLIENT_ID;

@@ -36,11 +36,13 @@ export type Lesson = {
   content: string;
   youtube_id: string;
   youtube_ids?: string[];
+  drive_recording_url?: string;
   recordings_published?: boolean;
   zoom_recording_url?: string;
   zoom_recording_passcode?: string;
   meeting_url: string;
   zoom_passcode?: string;
+  embedded_zoom_available?: boolean;
   published: boolean;
   quiz: Question[];
   section_title?: string;
