@@ -1,5 +1,13 @@
 # Changelog — pacific-wave-website
 
+## 2026-12-09 — [Claude Code] Rankings fix for Google-wrapped links (branch claude/rankings-goto-fix, NOT deployed)
+
+- Google now serves result links as google.com/goto?url=..., which DataForSEO reports as url/domain. `parseRankResponse` therefore never matched pacificwavedigital.com: every weekly check since 8 Nov 2026 stored "not found". Independent check 9 Dec: PWD is #5 "web design vanuatu", #6 "digital marketing vanuatu".
+- `src/lib/rank-measurement.ts`: new `resultUrl()` takes the real address from the breadcrumb's first token when the url is a Google wrapper; matching and stored url use it. Admin `rank_tracker`/`serp_overview` in `src/app/api/seo/dataforseo/route.ts` use it too and report Google's own organic positions.
+- Branch is stacked on a96dc7c (weekly-blog cron removal) on top of the live 9cc9556; `tests/weekly-rankings.test.ts` now asserts weekly-blog stays removed.
+- Checks: tsc clean, lint clean, tests 162 pass / 2 fail (both fail identically on live 9cc9556: blp-workbook tutor payloads, training real SQL). Local `next build` stops only at missing Supabase env (/blog/rss.xml); Vercel supplies it.
+- Commit 4b46ec4 pushed. Production deploy awaits Stephen's explicit approval.
+
 ## 2026-10-10 — [Claude Code] Footer: Global Digital Prime group link
 
 Stephen confirmed (2026-10-10) that Global Digital Prime, Inc. (Delaware, USA) is the main
