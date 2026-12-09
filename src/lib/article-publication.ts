@@ -10,6 +10,10 @@ export const PUBLICATION_SITES = {
  edusmartassist:{kind:'edusmartassist_weekly_review_v1',company:'31aad8d2-bc59-4f92-8529-41b87e0da3de',origin:'https://edusmartassist.com'},
  rapidentrepreneurs:{kind:'rapidentrepreneurs_weekly_review_v1',company:'1b58db07-ee54-4e5c-93f8-8a2ec77b44c8',origin:'https://rapidentrepreneurs.com'},
  vanuway:{kind:'vanuway_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://vanuway.com'},
+ storian:{kind:'storian_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://www.storianai.com'},
+ akwaaba:{kind:'akwaaba_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://www.akwaabaai.com'},
+ asksena:{kind:'asksena_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://www.asksena.com'},
+ learnbislama:{kind:'learnbislama_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://learnbislama.com'},
 } as const;
 export type PublicationSite = keyof typeof PUBLICATION_SITES;
 export interface PublicationRun { state:'publishing'|'retry'|'blocked'|'published'; attempt:number; updatedAt:string; nextAttempt?:string; error?:string; url?:string; fingerprint?:string }
