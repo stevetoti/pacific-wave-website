@@ -1,5 +1,10 @@
 # Changelog — pacific-wave-website
 
+## 2026-12-09 — [Claude Code] Publisher: Rapid Entrepreneurs + VanuWay (deployed)
+
+- `PUBLICATION_SITES` adds `rapidentrepreneurs` (company Rapid Entrepreneurs 1b58db07…, https://rapidentrepreneurs.com) and `vanuway` (company PWD 030ff2e6…, Stephen's choice, https://vanuway.com). Both sites already read shared `blog_posts`; an existing post on each passed the publisher's canonical/h1/listing/sitemap checks. Test added; 163 pass / same 2 pre-existing failures; tsc and lint clean.
+- Commit 68008b6 on branch claude/rapid-vanuway-articles (on top of 901f85e), deployed dpl_G9YK6P77rszVzNhrxH5jKQX5mQ63 to pacificwavedigital.com; /, /blog 200, publisher endpoint 401 anonymous. Rollback: promote dpl_6xLp4Am4KKwY3eskDTmVbonX8nDA.
+
 ## 2026-12-09 — [Claude Code] Rankings fix for Google-wrapped links (branch claude/rankings-goto-fix, NOT deployed)
 
 - Google now serves result links as google.com/goto?url=..., which DataForSEO reports as url/domain. `parseRankResponse` therefore never matched pacificwavedigital.com: every weekly check since 8 Nov 2026 stored "not found". Independent check 9 Dec: PWD is #5 "web design vanuatu", #6 "digital marketing vanuatu".
