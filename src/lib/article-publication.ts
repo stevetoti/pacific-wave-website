@@ -8,6 +8,8 @@ export const PUBLICATION_SITES = {
  visareadypro:{kind:'visareadypro_weekly_review_v1',company:'31aad8d2-bc59-4f92-8529-41b87e0da3de',origin:'https://www.visareadypro.com'},
  vanuconnect:{kind:'vanuconnect_weekly_review_v1',company:'48d9de65-206c-497b-ad56-be229a445bfa',origin:'https://vanuconnect.com'},
  edusmartassist:{kind:'edusmartassist_weekly_review_v1',company:'31aad8d2-bc59-4f92-8529-41b87e0da3de',origin:'https://edusmartassist.com'},
+ rapidentrepreneurs:{kind:'rapidentrepreneurs_weekly_review_v1',company:'1b58db07-ee54-4e5c-93f8-8a2ec77b44c8',origin:'https://rapidentrepreneurs.com'},
+ vanuway:{kind:'vanuway_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://vanuway.com'},
 } as const;
 export type PublicationSite = keyof typeof PUBLICATION_SITES;
 export interface PublicationRun { state:'publishing'|'retry'|'blocked'|'published'; attempt:number; updatedAt:string; nextAttempt?:string; error?:string; url?:string; fingerprint?:string }

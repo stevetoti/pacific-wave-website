@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {approvedPublication,fingerprint,articleImages,canClaim,assertLiveArticle,type PublicationPost,type PublicationAction} from '../src/lib/article-publication';
+import {PUBLICATION_SITES,approvedPublication,fingerprint,articleImages,canClaim,assertLiveArticle,type PublicationPost,type PublicationAction} from '../src/lib/article-publication';
 const post:PublicationPost={id:'123',site_id:'pwd',title:'A useful guide',slug:'a-useful-guide',content:'<h2>Guide</h2><img src="/images/one.webp"><img src="/images/two.webp">',excerpt:'Useful guidance',focus_keyword:'Vanuatu',keywords:[],image_url:'/images/cover.webp',image_alt:'A cover',published:false};
 const action=():PublicationAction=>({id:'123',action_type:'custom',status:'approved',company_id:'030ff2e6-aefd-4c88-acc5-18c69e526c55',payload:{kind:'pwd_weekly_review_v1',site_id:'pwd',post_id:'123',title:post.title,content:post.content,fingerprint:fingerprint(post)}});
 test('only exact approved revision and business can publish',()=>{assert.equal(approvedPublication(action(),post).site,'pwd');for(const bad of [{...action(),status:'pending'},{...action(),company_id:'other'},{...action(),id:'other'}])assert.throws(()=>approvedPublication(bad,post));assert.throws(()=>approvedPublication(action(),{...post,content:'Changed after approval'}));assert.throws(()=>approvedPublication(action(),{...post,site_id:'gdp'}));});
@@ -9,3 +9,14 @@ test('leases bound concurrency, retries, exhausted and blocked jobs',()=>{const 
 test('publication success requires actual intended canonical, approved title and indexable page',()=>{const page='<link rel="canonical" href="https://pacificwavedigital.com/blog/a-useful-guide"><h1>A useful guide</h1>';assert.doesNotThrow(()=>assertLiveArticle(page,'https://pacificwavedigital.com/blog/a-useful-guide',post.title));assert.throws(()=>assertLiveArticle(page.replace('a-useful-guide','other'),'https://pacificwavedigital.com/blog/a-useful-guide',post.title));assert.throws(()=>assertLiveArticle(page+'<meta name="robots" content="noindex">','https://pacificwavedigital.com/blog/a-useful-guide',post.title));assert.throws(()=>assertLiveArticle(page.replace('<h1>A useful guide</h1>',''),'https://pacificwavedigital.com/blog/a-useful-guide',post.title));});
 
 test('protected publication endpoints reject missing credentials and foreign origins before DB access',async()=>{const {GET}=await import('../src/app/api/cron/article-publications/route');const {POST,OPTIONS}=await import('../src/app/api/seo/article-publications/route');assert.equal((await GET(new Request('https://pacificwavedigital.com/api/cron/article-publications'))).status,401);assert.equal((await POST(new Request('https://pacificwavedigital.com/api/seo/article-publications',{method:'POST'}))).status,401);assert.equal((await POST(new Request('https://pacificwavedigital.com/api/seo/article-publications',{method:'POST',headers:{Origin:'https://foreign.example'}}))).status,403);assert.equal(OPTIONS(new Request('https://pacificwavedigital.com/api/seo/article-publications',{headers:{Origin:'https://totiroom.pacificwavedigital.com'}})).status,204);});
+test('Rapid Entrepreneurs and VanuWay publish only under their own business and site-assets folder',()=>{
+ const store=(site:string,n:string)=>`https://rndegttgwtpkbjtvjgnc.supabase.co/storage/v1/object/public/site-assets/${site}/${n}.webp`;
+ for(const [site,company] of [['rapidentrepreneurs','1b58db07-ee54-4e5c-93f8-8a2ec77b44c8'],['vanuway','030ff2e6-aefd-4c88-acc5-18c69e526c55']] as const){
+  const md:PublicationPost={...post,site_id:site,content:`## Guide\n\n![a](${store(site,'one')})\n\n![b](${store(site,'two')})`,image_url:store(site,'cover')};
+  const act={id:md.id,action_type:'custom',status:'approved',company_id:company,payload:{post_id:md.id,site_id:site,kind:`${site}_weekly_review_v1`,fingerprint:fingerprint(md),content:md.content,title:md.title}};
+  assert.equal(approvedPublication(act,md).url,PUBLICATION_SITES[site].origin+'/blog/a-useful-guide');
+  assert.throws(()=>approvedPublication({...act,company_id:'31aad8d2-bc59-4f92-8529-41b87e0da3de'},md));
+  assert.equal(articleImages(md).length,3);
+  assert.throws(()=>articleImages({...md,image_url:store('pwd','cover')}));
+ }
+});
