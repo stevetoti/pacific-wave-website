@@ -19,7 +19,9 @@ test('weekly cron matches approved primary/recovery and preserves existing jobs'
  const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
  assert.equal(config.crons.filter((c: { path: string }) => c.path === '/api/cron/weekly-rankings').length, 1);
  assert.equal(config.crons.find((c: { path: string }) => c.path === '/api/cron/weekly-rankings').schedule, RANK_AUTOMATION.cron);
- for (const path of ['training-campaigns','notifications','weekly-blog']) assert.ok(config.crons.some((c: { path: string }) => c.path === `/api/cron/${path}`));
+ for (const path of ['training-campaigns','notifications']) assert.ok(config.crons.some((c: { path: string }) => c.path === `/api/cron/${path}`));
+ // PWD articles come from the shared all-brands schedule (9 Dec 2026); the site's own weekly-blog cron stays removed.
+ assert.equal(config.crons.some((c: { path: string }) => c.path === '/api/cron/weekly-blog'), false);
 });
 test('scheduled route rejects anonymous/wrong auth before database/provider use', async () => {
  const { GET } = await import('../src/app/api/cron/weekly-rankings/route');

@@ -3,6 +3,7 @@ import { readJson, apiError } from '@/lib/server/http';
 import { rateLimit } from '@/lib/server/rate-limit';
 import { authorize, ADMIN_ROLES } from '@/lib/server/auth';
 import { NextResponse } from 'next/server';
+import { belongsToDomain, resultUrl } from '@/lib/rank-measurement';
 
 // DataForSEO API credentials
 const DATAFORSEO_LOGIN = process.env.DATAFORSEO_LOGIN;
@@ -195,7 +196,7 @@ export async function POST(request: Request) {
         serp: data.tasks[0].result[0].items.map((item: any, index: number) => ({
           position: index + 1,
           title: item.title,
-          url: item.url,
+          url: resultUrl(item),
           domain: item.domain,
           description: item.description,
         })),
@@ -205,18 +206,19 @@ export async function POST(request: Request) {
 
     if (action === 'rank_tracker' && data.tasks?.[0]?.result?.[0]?.items) {
       const targetDomain = params.target_domain || 'pacificwavedigital.com';
-      const items = data.tasks[0].result[0].items || [];
-      const ranking = items.find((item: any) => 
-        item.domain?.includes(targetDomain) || item.url?.includes(targetDomain)
-      );
-      
+      // Google wraps result links (google.com/goto); resultUrl recovers the real page from the breadcrumb.
+      const items = (data.tasks[0].result[0].items || [])
+        .filter((item: any) => item.type === 'organic' && item.rank_group > 0)
+        .map((item: any) => { const url = resultUrl(item); let domain = item.domain; try { domain = url ? new URL(url).hostname : domain; } catch { /* keep */ } return { ...item, url, domain }; });
+      const ranking = items.find((item: any) => item.url && belongsToDomain(item.url, targetDomain));
+
       processedData = {
         keyword: params.keyword,
         is_ranking: !!ranking,
-        position: ranking ? items.indexOf(ranking) + 1 : null,
+        position: ranking ? ranking.rank_group : null,
         url: ranking?.url || null,
-        competitors: items.slice(0, 10).map((item: any, index: number) => ({
-          position: index + 1,
+        competitors: items.slice(0, 10).map((item: any) => ({
+          position: item.rank_group,
           domain: item.domain,
           url: item.url,
           title: item.title,

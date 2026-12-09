@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { belongsToDomain, parseRankResponse, trackedStatus } from '../src/lib/rank-measurement';
+import { belongsToDomain, parseRankResponse, resultUrl, trackedStatus } from '../src/lib/rank-measurement';
 import { rankDay, rankRowId } from '../src/lib/server/pwd-rankings';
 const fixture = (items: unknown[], status = 20000, location = 2548) => ({ status_code: 20000, tasks: [{ id: 'task-id', status_code: status, cost: 0.02, result: [{ keyword: 'web design Vanuatu', location_code: location, language_code: 'en', datetime: '2026-10-18 10:00:00 +00:00', items }] }] });
 test('uses organic group position, not array order, paid placements or absolute rank', () => {
@@ -36,4 +36,11 @@ test('owner endpoint rejects anonymous and foreign-origin requests before provid
 test('provider partial success preserves usable ranks with explicit partial coverage', () => {
  const rank = parseRankResponse(fixture([{ type: 'organic', rank_group: 3, url: 'https://pacificwavedigital.com/' }], 40106), 'web design Vanuatu');
  assert.equal(rank.position, 3); assert.equal(rank.metadata.partialResults, true); assert.equal(rank.metadata.organicCount, 1);
+});
+test('Google-wrapped result links are matched through the breadcrumb address', () => {
+ const wrapped = { type: 'organic', rank_group: 5, url: 'https://google.com/goto?url=CAES', breadcrumb: 'https://pacificwavedigital.com › services › web-design' };
+ const rank = parseRankResponse(fixture([{ type: 'organic', rank_group: 1, url: 'https://google.com/goto?url=X', breadcrumb: 'https://ajc-vanuatu.com › web' }, wrapped]), 'web design Vanuatu');
+ assert.equal(rank.position, 5); assert.equal(rank.url, 'https://pacificwavedigital.com'); assert.equal(rank.metadata.outcome, 'ranked');
+ assert.equal(resultUrl({ url: 'https://google.com/goto?url=X', breadcrumb: 'Facebook · Page' }), null);
+ assert.equal(resultUrl({ url: 'https://www.example.com/a' }), 'https://www.example.com/a');
 });
