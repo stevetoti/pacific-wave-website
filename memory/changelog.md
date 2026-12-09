@@ -6,7 +6,8 @@
 - `src/lib/rank-measurement.ts`: new `resultUrl()` takes the real address from the breadcrumb's first token when the url is a Google wrapper; matching and stored url use it. Admin `rank_tracker`/`serp_overview` in `src/app/api/seo/dataforseo/route.ts` use it too and report Google's own organic positions.
 - Branch is stacked on a96dc7c (weekly-blog cron removal) on top of the live 9cc9556; `tests/weekly-rankings.test.ts` now asserts weekly-blog stays removed.
 - Checks: tsc clean, lint clean, tests 162 pass / 2 fail (both fail identically on live 9cc9556: blp-workbook tutor payloads, training real SQL). Local `next build` stops only at missing Supabase env (/blog/rss.xml); Vercel supplies it.
-- Commit 4b46ec4 pushed. Production deploy awaits Stephen's explicit approval.
+- Commit 4b46ec4 pushed.
+- **Deployment record — [Claude Code] 2026-12-09:** Stephen approved ("Yes, deploy"). Source 901f85e (branch claude/rankings-goto-fix: 9cc9556 Drive/Zoom + a96dc7c weekly-blog cron removal + 4b46ec4 rankings fix) deployed with Vercel CLI as dpl_6xLp4Am4KKwY3eskDTmVbonX8nDA (pacific-wave-website-58uxfbhzv-pacificwaveprojects.vercel.app), aliased to pacificwavedigital.com. No migrations or edge functions. Live: /, /blog, /training-center 200; zoom frame.js unchanged (Drive/Zoom kept); /api/cron/weekly-rankings and /api/seo/dataforseo 401 anonymous. Rollback: promote the previous production deployment (9cc9556 Drive/Zoom). History rows 8 Nov-6 Dec remain recorded as not found.
 
 ## 2026-10-10 — [Claude Code] Footer: Global Digital Prime group link
 
