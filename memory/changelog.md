@@ -1,5 +1,9 @@
 # Changelog — pacific-wave-website
 
+## 2026-12-09 — [Claude Code] Publisher: Storian, Akwaaba, Sena, Learn Bislama (deployed)
+
+- `PUBLICATION_SITES` adds storian (https://www.storianai.com), akwaaba (https://www.akwaabaai.com), asksena (https://www.asksena.com), learnbislama (https://learnbislama.com), all company PWD. Test extended; 163 pass / same 2 pre-existing failures; tsc, lint clean. Commit 75d37fc on claude/rapid-vanuway-articles, deployed dpl_CeqPt2vjYLLFWnXoJq9G5yFYAejK; /, /blog 200; publisher 401 anonymous. Rollback: dpl_G9YK6P77rszVzNhrxH5jKQX5mQ63.
+
 ## 2026-12-09 — [Claude Code] Publisher: Rapid Entrepreneurs + VanuWay (deployed)
 
 - `PUBLICATION_SITES` adds `rapidentrepreneurs` (company Rapid Entrepreneurs 1b58db07…, https://rapidentrepreneurs.com) and `vanuway` (company PWD 030ff2e6…, Stephen's choice, https://vanuway.com). Both sites already read shared `blog_posts`; an existing post on each passed the publisher's canonical/h1/listing/sitemap checks. Test added; 163 pass / same 2 pre-existing failures; tsc and lint clean.
