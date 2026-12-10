@@ -1,5 +1,14 @@
 # Changelog — pacific-wave-website
 
+## 2026-12-10 — [Claude Code] Scheduler warnings fixed (Stephen approved)
+
+- PWD rankings LIVE: source `876fdde`, branch `claude/rankings-timeout-20261210` (based on the previous live 6a5d54c), deployment dpl_Ft4H7K7TCqK5bqwGuY18dcnQ5kEM; rollback dpl_2shosA4dNRF7nWygyaPd9yKaLFR4. Start the next PWD release from this branch: origin/main (e38d098, 1 Nov) is older than live.
+- Cause: on 6 Dec three searches (Pacific Islands web design; online payment integration Vanuatu; website design Port Vila) ran past the 40s limit. Limit now 85s, seven at a time (fits the 300s route). Two-attempt daily cap and spend cap unchanged. Earlier weeks' gaps were provider error 40101; the 16 and 23 Nov runs saved nothing because the DataForSEO balance/account could not be verified.
+- A run with gaps now shows `ok` and names each unmeasured keyword; only a run measuring nothing is `error`.
+- cron_jobs `company-seo-gdp`: is_enabled=false, skipped, note pointing to pwd-all-brands-blog-articles. Nothing else found running run_gdp_weekly.py; no run since 9 Dec 01:00 UTC.
+- GDP article "...415850" was auto-published 18 Jul 2026, 23s after creation, before the approval gate; no approval record found. Still live, Stephen to decide.
+- Tests 166/168; the two failures (tutor payloads, real SQL) also fail on the previous live source. Not yet proven: the real run is Monday 14 Dec 09:15 Vanuatu.
+
 ## 2026-12-09 — [Claude Code] Publisher: Storian, Akwaaba, Sena, Learn Bislama (deployed)
 
 - `PUBLICATION_SITES` adds storian (https://www.storianai.com), akwaaba (https://www.akwaabaai.com), asksena (https://www.asksena.com), learnbislama (https://learnbislama.com), all company PWD. Test extended; 163 pass / same 2 pre-existing failures; tsc, lint clean. Commit 75d37fc on claude/rapid-vanuway-articles, deployed dpl_CeqPt2vjYLLFWnXoJq9G5yFYAejK; /, /blog 200; publisher 401 anonymous. Rollback: dpl_G9YK6P77rszVzNhrxH5jKQX5mQ63.
