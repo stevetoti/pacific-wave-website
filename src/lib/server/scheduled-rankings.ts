@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { RANK_AUTOMATION, rankingScheduleDue, nextWeeklyRanking, nextRankingInvocation } from '../rank-schedule';
+import { rankReceipt, type RankOutcome } from '../rank-receipt';
 import { getSupabaseAdmin } from './clients';
 import { refreshPWDRankings } from './pwd-rankings';
 
@@ -15,12 +16,11 @@ export async function runScheduledRankings(now = new Date()) {
   const raw: string = stored.data.setting_value;
   const config = configSchema.parse(JSON.parse(raw));
   if (!config.enabled) return { state: 'disabled' };
-  const saveReceipt = async (lastRun: { checkedAt: string; state: string; saved?: number; failures?: unknown }) => {
+  const saveReceipt = async (lastRun: { checkedAt: string; state: string; saved?: number; failures?: RankOutcome['failures'] }) => {
     const setting_value = JSON.stringify({ ...config, lastRun });
     const saved = await db.from('seo_settings').update({ setting_value, updated_at: new Date().toISOString() }).eq('site_id', 'pwd').eq('setting_key', 'rank_automation').eq('setting_value', raw).select('id');
     if (saved.error || saved.data?.length !== 1) throw new Error('Automatic rank receipt could not be saved');
-    const status = lastRun.state === 'ready' ? 'ok' : lastRun.state === 'already_checked' ? 'skipped' : lastRun.state === 'in_progress' ? 'running' : 'error';
-    const registry = await db.from('cron_jobs').update({ last_run_at: lastRun.checkedAt, last_status: status, last_output: `${lastRun.state}; ${lastRun.saved ?? 0} measurements saved`, last_error: status === 'error' ? 'Incomplete ranking check; inspect SEO records' : null, next_run_at: nextRankingInvocation(new Date()), updated_at: new Date().toISOString() }).eq('slug', 'pwd-weekly-rankings').select('id');
+    const registry = await db.from('cron_jobs').update({ last_run_at: lastRun.checkedAt, ...rankReceipt(lastRun), next_run_at: nextRankingInvocation(new Date()), updated_at: new Date().toISOString() }).eq('slug', 'pwd-weekly-rankings').select('id');
     if (registry.error || registry.data?.length !== 1) throw new Error('Automatic rank registry receipt could not be saved');
   };
   try {

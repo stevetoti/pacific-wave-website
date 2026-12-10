@@ -4,6 +4,10 @@ import { getSupabaseAdmin } from './clients';
 import { RANK_MARKET, keywordKey, parseRankResponse, trackedStatus } from '../rank-measurement';
 
 interface RankRun { day: string; state: 'running' | 'ready' | 'partial' | 'failed'; attempt: number; updatedAt: string; failures: { keyword: string; error: string }[]; saved: number }
+// A 100-result search often needs over 40 seconds. Seven at a time keeps the 20-keyword maximum
+// (three batches) inside the 300-second route limit even when every search runs to its timeout.
+export const RANK_REQUEST_TIMEOUT_MS = 85000;
+export const RANK_BATCH_SIZE = 7;
 const snapshotKey = 'rank_snapshot:VU:desktop:en';
 export function rankDay(now: Date) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Efate', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now); }
 export function rankRowId(day: string, keyword: string) {
@@ -20,7 +24,7 @@ export async function refreshPWDRankings(now = new Date()) {
   const previous = old.data?.setting_value ? JSON.parse(old.data.setting_value) as RankRun : undefined;
   if (previous?.state === 'ready') return { ...previous, state: 'already_checked' };
   if (previous?.state === 'running' && now.getTime() - Date.parse(previous.updatedAt) < 15 * 60000) return { state: 'in_progress' };
-  if (previous && previous.attempt >= 2) return { state: 'retry_limit', failures: previous.failures };
+  if (previous && previous.attempt >= 2) return { state: 'retry_limit', saved: previous.saved, failures: previous.failures };
   let run: RankRun = { day, state: 'running', attempt: (previous?.attempt || 0) + 1, updatedAt: now.toISOString(), failures: [], saved: 0 };
   let raw = JSON.stringify(run);
   const claim = old.data ? await db.from('seo_settings').update({ setting_value: raw, updated_at: run.updatedAt }).eq('site_id', 'pwd').eq('setting_key', runKey).eq('setting_value', old.data.setting_value).select('id') : await db.from('seo_settings').insert({ site_id: 'pwd', setting_key: runKey, setting_value: raw }).select('id');
@@ -49,7 +53,7 @@ export async function refreshPWDRankings(now = new Date()) {
       if (existing.data) { run.saved++; return; }
       if (/\b(?:site|inurl|intitle|intext|filetype|link|define|id|info|inanchor|allinurl|allintitle|allintext|allinanchor):/i.test(row.keyword)) throw new Error('Search operators require separate review');
       try {
-        const response = await fetch('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', { method: 'POST', headers: { authorization: auth, 'content-type': 'application/json' }, body: JSON.stringify([{ keyword: row.keyword, location_code: RANK_MARKET.locationCode, language_code: 'en', device: 'desktop', os: 'windows', depth: 100 }]), cache: 'no-store', signal: AbortSignal.timeout(40000) });
+        const response = await fetch('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', { method: 'POST', headers: { authorization: auth, 'content-type': 'application/json' }, body: JSON.stringify([{ keyword: row.keyword, location_code: RANK_MARKET.locationCode, language_code: 'en', device: 'desktop', os: 'windows', depth: 100 }]), cache: 'no-store', signal: AbortSignal.timeout(RANK_REQUEST_TIMEOUT_MS) });
         if (!response.ok) throw new Error('DataForSEO HTTP request failed');
         const measured = parseRankResponse(await response.json(), row.keyword);
         const inserted = await db.from('seo_rankings_history').insert({ id, site_id: 'pwd', keyword: row.keyword, position: measured.position, url: measured.url, location: 'Vanuatu', search_engine: 'google', recorded_at: measured.checkedAt.slice(0, 10), competitors: measured.metadata }).select('id');
@@ -57,9 +61,8 @@ export async function refreshPWDRankings(now = new Date()) {
         run.saved++;
       } catch (error) { run.failures.push({ keyword: row.keyword, error: error instanceof Error ? error.message.slice(0, 180) : 'Measurement unavailable' }); }
     };
-    // Three bounded requests at a time keep slow SERPs within the 300-second route limit.
-    for (let offset = 0; offset < keywords.length; offset += 3) {
-      const chunk = await Promise.allSettled(keywords.slice(offset, offset + 3).map(measure));
+    for (let offset = 0; offset < keywords.length; offset += RANK_BATCH_SIZE) {
+      const chunk = await Promise.allSettled(keywords.slice(offset, offset + RANK_BATCH_SIZE).map(measure));
       if (chunk.some(item => item.status === 'rejected')) throw new Error('Rank persistence or keyword validation failed');
       await save({ ...run, updatedAt: new Date().toISOString() });
     }
