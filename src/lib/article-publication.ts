@@ -15,6 +15,7 @@ export const PUBLICATION_SITES = {
  asksena:{kind:'asksena_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://www.asksena.com'},
  learnbislama:{kind:'learnbislama_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://learnbislama.com'},
  onukpa:{kind:'onukpa_weekly_review_v1',company:'030ff2e6-aefd-4c88-acc5-18c69e526c55',origin:'https://www.onukpaai.com'},
+ bpai:{kind:'bpai_weekly_review_v1',company:'31aad8d2-bc59-4f92-8529-41b87e0da3de',origin:'https://www.buildprofitai.com'},
 } as const;
 export type PublicationSite = keyof typeof PUBLICATION_SITES;
 export interface PublicationRun { state:'publishing'|'retry'|'blocked'|'published'; attempt:number; updatedAt:string; nextAttempt?:string; error?:string; url?:string; fingerprint?:string }
