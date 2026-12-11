@@ -3,9 +3,9 @@ import { getPublishedPosts } from '@/lib/blog';
 import { servicePages } from '@/lib/service-pages';
 import { projectCaseStudies } from '@/lib/project-case-studies';
 
-// Re-generate the sitemap at most once per hour so newly published
-// blog posts appear without a redeploy.
-export const revalidate = 3600;
+// Built on every request: on Next.js 16 a sitemap's `revalidate` never reaches Vercel's cache,
+// so the file froze at release time and new articles never appeared. Google fetches it rarely.
+export const dynamic = 'force-dynamic';
 
 const baseUrl = 'https://pacificwavedigital.com';
 
