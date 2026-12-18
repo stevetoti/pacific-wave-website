@@ -101,11 +101,16 @@ function TrainingCenterContent({
   const router = useRouter();
   const view = path[0] || "catalog";
   const coursePathId = path[1];
+  const preview = view === "course" && query.preview === "student";
+  const previewRegistration = preview ? query.registration : undefined;
+  const [previewStatus, setPreviewStatus] = useState<Order["status"] | null>(null);
+  const [previewProgress, setPreviewProgress] = useState<Pick<Progress, "lesson_id">[]>([]);
+  const [previewAdmin, setPreviewAdmin] = useState(false);
   const onboardingReturn = onboardingCourse(query.onboarding);
   const [showFaculty, setShowFaculty] = useState(false);
-  const [showChallenges, setShowChallenges] = useState(query.view === "challenges");
+  const [showChallenges, setShowChallenges] = useState(!preview && query.view === "challenges");
   const [courseTab, setCourseTab] = useState(
-    query.tab === "community" ? "community" : "lessons",
+    !preview && query.tab === "community" ? "community" : "lessons",
   );
   const [recordingUrl, setRecordingUrl] = useState<{
     id: string;
@@ -167,12 +172,26 @@ function TrainingCenterContent({
   }, [view, query.mode, query.course]);
   useEffect(() => {
     if (view === "course")
-      setCourseTab(query.tab === "community" ? "community" : "lessons");
+      setCourseTab(!preview && query.tab === "community" ? "community" : "lessons");
     setActive(null);
     setRecordingUrl(null);
-  }, [view, query.tab, coursePathId]);
+  }, [view, query.tab, coursePathId, preview]);
 
   const refresh = useCallback(async () => {
+    if (preview) {
+      const { data: { session } } = await supabase.auth.getSession();
+      setEmail(session?.user.email || null);
+      if (!session) return;
+      const params = new URLSearchParams({ id: coursePathId || "" });
+      if (previewRegistration) params.set("registration", previewRegistration);
+      const data = await api(`course_preview?${params}`);
+      setCurrent(data.course);
+      setLessons(data.lessons);
+      setPreviewProgress(data.progress);
+      setPreviewStatus(data.status);
+      setPreviewAdmin(data.admin);
+      return;
+    }
     const publicPage = view === "catalog" || view === "programs";
     if (publicPage && initialCourses) setCourses(initialCourses);
     const needsCatalog =
@@ -220,7 +239,7 @@ function TrainingCenterContent({
         setLessons(detail.lessons);
       }
     }
-  }, [view, coursePathId, initialCourses, query.course]);
+  }, [view, coursePathId, initialCourses, query.course, preview, previewRegistration]);
   useEffect(() => {
     let alive = true;
     refresh()
@@ -321,16 +340,23 @@ function TrainingCenterContent({
   const checkoutPersonal = checkout ? personalOffer(checkout.slug) : undefined;
   const order = orders.find((o) => o.course_id === checkout?.id);
   const courseOrder = orders.find((o) => o.course_id === current?.id);
+  const courseStatus = preview ? previewStatus : courseOrder?.status;
+  const courseProgress = preview ? previewProgress : progress;
   function openPrivateRecording(id: string) {
     void run(async () => {
-      const recording = await api(`recording?id=${id}`);
+      const params = new URLSearchParams({ id: preview ? coursePathId || "" : id });
+      if (preview) {
+        params.set("lesson", id);
+        if (previewRegistration) params.set("registration", previewRegistration);
+      }
+      const recording = await api(`${preview ? "preview_recording" : "recording"}?${params}`);
       setRecordingUrl({ id, url: recording.url });
     });
   }
   const showPrivateReplay =
     active?.published &&
     active.has_recording &&
-    ["paid", "granted"].includes(courseOrder?.status || "");
+    ["paid", "granted"].includes(courseStatus || "");
   useEffect(() => {
     if (view === "checkout" && checkout?.amount === 0 && order && (checkout.requires_approval || ["paid", "granted"].includes(order.status)))
       router.replace(`${base}/course/${checkout.id}`);
@@ -408,7 +434,7 @@ function TrainingCenterContent({
               {t(email ? "My dashboard" : "Sign in")}
             </Link>
           </div>
-          {email && (
+          {email && !preview && (
             <div className="lms-nav-actions">
             <NotificationBell />
             <StudentAccountMenu
@@ -1107,14 +1133,18 @@ function TrainingCenterContent({
             {view === "course" &&
               (!email ? (
                 <div className="lms-panel">
-                  <h1><CourseText text={"Sign in to your course"} /></h1>
+                  <h1><CourseText text={preview ? "Sign in as staff to preview this course" : "Sign in to your course"} /></h1>
+                  {preview ? <Link className="lms-button" href={`${base}/teach`}>Staff sign in</Link> : (
                   <Link className="lms-button" href={query.tutor === "onboarding" && onboardingCourse(coursePathId) ? onboardingSignIn(coursePathId) : `${base}/account`}><CourseText text={"Student sign in"} /></Link>
+                  )}
                 </div>
               ) : (
                 current && (
                   <>
                     <header className="lms-page-head">
-                      <Link href={`${base}/dashboard`}><CourseText text={"← My learning"} /></Link>
+                      {preview ? (
+                        <Link href={previewAdmin ? "/admin/training-center?tab=courses" : `${base}/teach`}>← Back to training staff</Link>
+                      ) : <Link href={`${base}/dashboard`}><CourseText text={"← My learning"} /></Link>}
                       <p className="lms-eyebrow">
                         {t(current.private_sessions ? "YOUR ONE-ON-ONE LEARNING" : current.kind === "live"
                           ? "YOUR LIVE COHORT"
@@ -1124,7 +1154,7 @@ function TrainingCenterContent({
                       <h1>{t(current.title)}</h1>
                       <p>
                         {
-                          progress.filter((p) =>
+                          courseProgress.filter((p) =>
                             lessons.some((l) => l.id === p.lesson_id),
                           ).length
                         }{" "}<CourseText text={"of"} />{lessons.length}<CourseText text={"lessons completed"} /></p>
@@ -1132,26 +1162,32 @@ function TrainingCenterContent({
                         aria-label="Course progress"
                         max={lessons.length || 1}
                         value={
-                          progress.filter((p) =>
+                          courseProgress.filter((p) =>
                             lessons.some((l) => l.id === p.lesson_id),
                           ).length
                         }
                       />
                     </header>
-                    {!["paid", "granted"].includes(
-                      courseOrder?.status || "",
-                    ) && (
-                      <div className="lms-notice">
-                        <CourseText text={courseOrder?.status === "review"
-                          ? "Your bank transfer is awaiting verification."
-                          : current.requires_approval ? (courseOrder?.status === "revoked" ? "Your workshop access has been removed. Contact the team if you need help." : "Awaiting approval. Our team will confirm you are a workshop participant before opening lessons, resources, AI coaches and chat. No payment is required.") : "Complete payment to unlock published lessons."} />{" "}<CourseText text={"Your introduction and timetable are available now."} />{" "}
-                        <Link href={`${base}/checkout?course=${current.id}`}>
-                          {t(current.requires_approval ? "Registration details →" : "Payment details →")}
-                        </Link>
+                    {preview && (
+                      <div className="lms-notice" role="status">
+                        <strong>Student preview</strong> · {previewRegistration ? "Selected registration" : "Approved student view"}. Your actions here do not change student records.
+                        {current.private_sessions && !previewRegistration && <p>To preview a student’s assigned lessons, open Students and select Student view on their registration.</p>}
                       </div>
                     )}
-                    {current.slug === blpSlug && ["paid", "granted"].includes(courseOrder?.status || "") && <WorkshopResources />}
-                    {["vanuatu-october-2026", novemberCourseSlug, blpSlug].includes(current.slug) && ["paid", "granted"].includes(courseOrder?.status || "") && <DigitalWorkbook key={current.id} courseId={current.id} courseSlug={current.slug} />}
+                    {!["paid", "granted"].includes(
+                      courseStatus || "",
+                    ) && (
+                      <div className="lms-notice">
+                        <CourseText text={courseStatus === "review"
+                          ? "Your bank transfer is awaiting verification."
+                          : current.requires_approval ? (courseStatus === "revoked" ? "Your workshop access has been removed. Contact the team if you need help." : "Awaiting approval. Our team will confirm you are a workshop participant before opening lessons, resources, AI coaches and chat. No payment is required.") : "Complete payment to unlock published lessons."} />{" "}<CourseText text={"Your introduction and timetable are available now."} />{" "}
+                        {!preview && <Link href={`${base}/checkout?course=${current.id}`}>
+                          {t(current.requires_approval ? "Registration details →" : "Payment details →")}
+                        </Link>}
+                      </div>
+                    )}
+                    {!preview && current.slug === blpSlug && ["paid", "granted"].includes(courseStatus || "") && <WorkshopResources />}
+                    {!preview && ["vanuatu-october-2026", novemberCourseSlug, blpSlug].includes(current.slug) && ["paid", "granted"].includes(courseStatus || "") && <DigitalWorkbook key={current.id} courseId={current.id} courseSlug={current.slug} />}
                     <nav
                       className="lms-admin-tabs"
                       aria-label="Course sections"
@@ -1162,6 +1198,7 @@ function TrainingCenterContent({
                       ><CourseText text={"Lessons & recordings"} /></button>
                       <button
                         className={courseTab === "community" ? "selected" : ""}
+                        disabled={preview}
                         onClick={() => setCourseTab("community")}
                       >
                         {t(current.private_sessions
@@ -1170,7 +1207,7 @@ function TrainingCenterContent({
                       </button>
                     </nav>
 
-                    {courseTab === "community" && (
+                    {!preview && courseTab === "community" && (
                       <CourseCommunity key={current.id} courseId={current.id} />
                     )}
                     <div
@@ -1188,9 +1225,9 @@ function TrainingCenterContent({
                           onClick={() => {setActive(null);setShowFaculty(false);setShowChallenges(false);}}
                         >
                           <BookOpen size={18} /><CourseText text={"Start here: introduction"} /></button>
-                        <button className={`lms-lesson lms-faculty-nav ${showFaculty ? "selected" : ""}`} onClick={()=>{setShowFaculty(true);setShowChallenges(false);}}><GraduationCap size={20}/><span><CourseText text={"Meet your AI Faculty"} /><small><CourseText text={"Start with your onboarding tutor"} /></small></span></button>
-                        <button className={`lms-lesson lms-faculty-nav ${showChallenges ? "selected" : ""}`} onClick={()=>{setShowChallenges(true);setShowFaculty(false);}}><Trophy size={20}/><span><CourseText text={"Challenges"} /><small><CourseText text={"Put your skills to work. Earn rewards."} /></small></span></button>
-                        <Link className="lms-lesson" href={`/training-center/sessions?course=${current.id}`}><BookOpen size={18}/><CourseText text={"My coaching conversations"} /></Link>
+                        <button disabled={preview} className={`lms-lesson lms-faculty-nav ${showFaculty ? "selected" : ""}`} onClick={()=>{setShowFaculty(true);setShowChallenges(false);}}><GraduationCap size={20}/><span><CourseText text={"Meet your AI Faculty"} /><small><CourseText text={"Start with your onboarding tutor"} /></small></span></button>
+                        <button disabled={preview} className={`lms-lesson lms-faculty-nav ${showChallenges ? "selected" : ""}`} onClick={()=>{setShowChallenges(true);setShowFaculty(false);}}><Trophy size={20}/><span><CourseText text={"Challenges"} /><small><CourseText text={"Put your skills to work. Earn rewards."} /></small></span></button>
+                        {!preview && <Link className="lms-lesson" href={`/training-center/sessions?course=${current.id}`}><BookOpen size={18}/><CourseText text={"My coaching conversations"} /></Link>}
                         {lessons.map((l, i) => (
                           <button
                             className={`lms-lesson lms-lesson-with-image ${!showFaculty && !showChallenges && active?.id === l.id ? "selected" : ""}`}
@@ -1223,8 +1260,8 @@ function TrainingCenterContent({
                         )}
                       </aside>
                       <section className="lms-panel lms-content">
-                        {["paid", "granted"].includes(courseOrder?.status || "") && <StudentCoaches key={current.id} visible={showFaculty || query.tutor === "onboarding"} onboardingRequested={query.tutor === "onboarding"} courseId={current.id} lessonId={active?.published ? active.id : null} lessonTitle={active?.published ? active.title : null} />}
-                        {showChallenges && <Challenges key={current.id} courseId={current.id} />}
+                        {!preview && ["paid", "granted"].includes(courseStatus || "") && <StudentCoaches key={current.id} visible={showFaculty || query.tutor === "onboarding"} onboardingRequested={query.tutor === "onboarding"} courseId={current.id} lessonId={active?.published ? active.id : null} lessonTitle={active?.published ? active.title : null} />}
+                        {!preview && showChallenges && <Challenges key={current.id} courseId={current.id} />}
                         <div hidden={showFaculty || showChallenges}>
                         {!active ? (
                           <>
@@ -1236,9 +1273,9 @@ function TrainingCenterContent({
                             </div>
                             <div className="lms-discover-grid">
                               <button onClick={()=>{setShowFaculty(true);setShowChallenges(false);}}><Image src="/images/coaches/onboarding.webp" alt="A student meeting an AI tutor" width={640} height={360}/><span><small><CourseText text={"YOUR FIRST STEP"} /></small><strong><CourseText text={"Meet your AI Faculty"} /></strong><p><CourseText text={"Get oriented, ask questions and turn your learning into practical action."} /></p><b><CourseText text={"Choose your coach →"} /></b></span></button>
-                              <Link href={`/training-center/sessions?course=${current.id}`}><Image src="/images/coaches/project_review.webp" alt="Reviewing a project with a coach" width={640} height={360}/><span><small><CourseText text={"YOUR PERSONAL LIBRARY"} /></small><strong><CourseText text={"Conversations & research"} /></strong><p><CourseText text={"Revisit sessions, rename them and download your researched learning guides."} /></p><b><CourseText text={"Open your session library →"} /></b></span></Link>
+                              {!preview && <Link href={`/training-center/sessions?course=${current.id}`}><Image src="/images/coaches/project_review.webp" alt="Reviewing a project with a coach" width={640} height={360}/><span><small><CourseText text={"YOUR PERSONAL LIBRARY"} /></small><strong><CourseText text={"Conversations & research"} /></strong><p><CourseText text={"Revisit sessions, rename them and download your researched learning guides."} /></p><b><CourseText text={"Open your session library →"} /></b></span></Link>}
                               <button onClick={()=>{if(lessons[0])setActive(lessons[0]);}}><Image src={classImage(current,lessons[0]||{} as Lesson,0)||"/images/training/hero.webp"} alt="Live course training" width={640} height={360}/><span><small><CourseText text={"LEARN & PRACTISE"} /></small><strong><CourseText text={"Live classes & recordings"} /></strong><p><CourseText text={"Follow your timetable. Find each recording and activity here after publication."} /></p><b><CourseText text={"Explore your lessons →"} /></b></span></button>
-                              <button onClick={()=>setCourseTab("community")}><Image src="/images/training/hero.webp" alt="A supportive group of learners" width={640} height={360}/><span><small><CourseText text={"STAY CONNECTED"} /></small><strong>{t(current.private_sessions?"Your mentor space":"Your learning community")}</strong><p><CourseText text={"Ask course questions and stay connected with your training team."} /></p><b><CourseText text={"Open your community →"} /></b></span></button>
+                              <button disabled={preview} onClick={()=>setCourseTab("community")}><Image src="/images/training/hero.webp" alt="A supportive group of learners" width={640} height={360}/><span><small><CourseText text={"STAY CONNECTED"} /></small><strong>{t(current.private_sessions?"Your mentor space":"Your learning community")}</strong><p><CourseText text={"Ask course questions and stay connected with your training team."} /></p><b><CourseText text={"Open your community →"} /></b></span></button>
                             </div>
                             <div className="lms-bank">
                               <h3><CourseText text={"Make the most of your learning"} /></h3>
@@ -1295,11 +1332,11 @@ function TrainingCenterContent({
                                 />
                               )
                             )}
-                            {active.published && active.meeting_url && ["paid", "granted"].includes(courseOrder?.status || "") && (
-                              <ZoomClassroom key={active.id} lessonId={active.id} meetingUrl={active.meeting_url} embeddedAvailable={active.embedded_zoom_available} title={t(active.title)} courseTitle={t(current.title)} artwork={classImage(current, active, lessons.findIndex(l => l.id === active.id)) || programs[current.slug]?.image || "/images/training/hero.webp"} schedule={active.starts_at ? when(active.starts_at, language) : undefined} classNumber={active.position} />
+                            {active.published && (active.meeting_url || (preview && active.has_live_classroom)) && ["paid", "granted"].includes(courseStatus || "") && (
+                              <ZoomClassroom preview={preview} key={active.id} lessonId={active.id} meetingUrl={active.meeting_url} embeddedAvailable={active.embedded_zoom_available} title={t(active.title)} courseTitle={t(current.title)} artwork={classImage(current, active, lessons.findIndex(l => l.id === active.id)) || programs[current.slug]?.image || "/images/training/hero.webp"} schedule={active.starts_at ? when(active.starts_at, language) : undefined} classNumber={active.position} />
                             )}
                             {!["paid", "granted"].includes(
-                              courseOrder?.status || "",
+                              courseStatus || "",
                             ) ? (
                               <div className="lms-empty">
                                 <LockKeyhole size={36} />
@@ -1336,7 +1373,11 @@ function TrainingCenterContent({
                                 <div className="lms-prose">
                                   {t(active.content)}
                                 </div>
-                                {active.quiz.length ? (
+                                {preview ? (
+                                  <button type="button" className="lms-button" disabled>
+                                    {active.quiz.length ? "Start quiz" : "Mark lesson complete"}
+                                  </button>
+                                ) : active.quiz.length ? (
                                   <QuizPlayer
                                     key={active.id}
                                     lesson={active}
@@ -1384,5 +1425,5 @@ function TrainingCenterContent({
 }
 
 export default function TrainingCenter(props: Parameters<typeof TrainingCenterContent>[0]) {
- return <TrainingCenterContent {...props}/>;
+ return <TrainingCenterContent key={props.query.preview === "student" ? `preview:${props.path[1]}:${props.query.registration || ""}` : "student"} {...props}/>;
 }

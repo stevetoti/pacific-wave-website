@@ -1332,3 +1332,6 @@ Display a full-width playable replay cover with the lesson date in Vanuatu time,
 
 ## 2026-12-18 — [Codex] Recording thumbnails show lesson artwork
 Use the uploaded lesson thumbnail or existing training artwork on published private recordings, with a fallback training image. Overlay the lesson title, date, Recording available label and play button. Legacy text-only generated covers use the artwork fallback.
+
+## 2026-12-18 — [Codex] Read-only student course preview
+Staff can open the regular lesson view as an approved student or from a specific registration. Staff permissions are checked on course and recording requests. Preview does not create enrollments or run student progress, meeting join or messaging actions.
