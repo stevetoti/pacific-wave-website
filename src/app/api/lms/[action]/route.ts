@@ -140,80 +140,102 @@ export async function GET(request: Request, context: Context) {
       if (user.app_metadata?.lms_qa_no_email !== true) after(sendLmsEmails);
       return json({ orders, progress, registration: registrationDetails(checked(profileRow), orders || [], user.user_metadata?.full_name) });
     }
-    if (action === "course") {
-      const { user } = await student(request);
-      const id = z.uuid().parse(new URL(request.url).searchParams.get("id"));
-      const order = checked(
-        await db
-          .from("pwd_lms_orders")
-          .select("*")
-          .eq("course_id", id)
-          .eq("user_id", user.id)
-          .maybeSingle(),
-      );
-      if (!order) throw new HttpError(403, "Register for this course first.");
-      const course = checked(
-        await db.from("pwd_lms_courses").select("*").eq("id", id).single(),
-      );
-      const rows = checked(
-        await db
-          .from("pwd_lms_lessons")
-          .select("*")
-          .eq("course_id", id)
-          .or(
-            course.private_sessions
-              ? `order_id.eq.${order.id}`
-              : `order_id.is.null,order_id.eq.${order.id}`,
-          )
-          .order("position"),
-      ) as Lesson[];
+    if (action === "course" || action === "course_preview" || action === "preview_recording") {
+      const preview = action !== "course";
+      const params = new URL(request.url).searchParams;
+      const access = preview ? await teachingAccess(request) : null;
+      const learner = preview ? null : (await student(request)).user;
+      const id = z.uuid().parse(params.get("id"));
+      access?.assertCourse(id);
+
+      const registrationId = preview && params.has("registration")
+        ? z.uuid().parse(params.get("registration"))
+        : null;
+      const order = learner
+        ? checked(await db.from("pwd_lms_orders").select("*").eq("course_id", id)
+            .eq("user_id", learner.id).maybeSingle())
+        : registrationId
+          ? checked(await db.from("pwd_lms_orders").select("id,user_id,status")
+              .eq("id", registrationId).eq("course_id", id).maybeSingle())
+          : null;
+      if (preview && registrationId && (!order || (!access?.admin && !["paid", "granted"].includes(order.status))))
+        throw new HttpError(404, "Registration unavailable for preview.");
+      if (!preview && !order) throw new HttpError(403, "Register for this course first.");
+
+      const course = checked(await db.from("pwd_lms_courses").select("*").eq("id", id).single());
+      const status = order?.status ?? "granted";
+      const approved = ["paid", "granted"].includes(status);
+      const lessonQuery = db.from("pwd_lms_lessons").select("*").eq("course_id", id);
+      if (order && course.private_sessions) lessonQuery.eq("order_id", order.id);
+      else if (order) lessonQuery.or(`order_id.is.null,order_id.eq.${order.id}`);
+      else lessonQuery.is("order_id", null);
+
+      if (action === "preview_recording") {
+        if (!approved || (course.private_sessions && !order)) throw new HttpError(404, "Recording unavailable.");
+        const lesson = checked(await lessonQuery.eq("id", z.uuid().parse(params.get("lesson")))
+          .eq("published", true).maybeSingle()) as Lesson | null;
+        if (!lesson?.recording_path || lesson.recordings_published === false)
+          throw new HttpError(404, "Recording unavailable.");
+        const signed = checked(await db.storage.from("pwd-mentorship-recordings")
+          .createSignedUrl(lesson.recording_path, 900));
+        return json({ url: signed!.signedUrl });
+      }
+
+      const rows = course.private_sessions && !order
+        ? []
+        : (checked(await lessonQuery.order("position")) as Lesson[]);
       const embeddedZoomEnabled = hasEmbeddedZoomCredentials();
       const lessons = rows.map((l) => ({
         ...l,
-        ...studentZoomRecording(l, order.status),
+        ...studentZoomRecording(l, status),
         recording_path: "",
         zoom_passcode: "",
         embedded_zoom_available: embeddedZoomEnabled &&
-          ["paid", "granted"].includes(order.status) && l.published &&
+          approved && l.published &&
           Boolean(zoomMeetingNumber(l.meeting_url)) &&
           (!l.meeting_url.includes("pwd=") || Boolean(l.zoom_passcode)),
         has_recording:
-          ["paid", "granted"].includes(order.status) &&
+          approved &&
           l.published &&
           l.recordings_published !== false && Boolean(l.recording_path),
         content:
-          ["paid", "granted"].includes(order.status) && l.published
+          approved && l.published
             ? l.content
             : "",
         youtube_ids:
-          ["paid", "granted"].includes(order.status) && l.published
+          approved && l.published
             && l.recordings_published !== false ? l.youtube_ids || []
             : [],
         drive_recording_url:
-          ["paid", "granted"].includes(order.status) && l.published &&
+          approved && l.published &&
           l.recordings_published !== false && !course.private_sessions
             ? l.drive_recording_url || "" : "",
         youtube_id:
-          ["paid", "granted"].includes(order.status) && l.published
+          approved && l.published
             && l.recordings_published !== false ? l.youtube_id
             : "",
+        has_live_classroom: Boolean(preview && approved && l.published && l.meeting_url),
         meeting_url:
-          ["paid", "granted"].includes(order.status) && l.published
+          !preview && approved && l.published
             ? l.meeting_url
             : "",
         quiz:
-          ["paid", "granted"].includes(order.status) && l.published
+          approved && l.published
             ? l.quiz.map(() => ({
                 question: "Start the quiz to view this question",
                 options: [],
               }))
             : [],
       }));
-      return json({
-        course,
-        lessons: await withLessonThumbnails(lessons),
-        order,
-      });
+      const signedLessons = await withLessonThumbnails(lessons);
+      if (preview) {
+        const ids = new Set(rows.map((lesson) => lesson.id));
+        const progress = approved && order?.user_id && ids.size
+          ? checked(await db.from("pwd_lms_progress").select("lesson_id").eq("user_id", order.user_id))?.filter((entry) => ids.has(entry.lesson_id))
+          : [];
+        return json({ course, lessons: signedLessons, status, progress: progress || [], admin: access?.admin });
+      }
+      return json({ course, lessons: signedLessons, order });
     }
     if (action === "email_logs") {
       const auth = await authorize(request);

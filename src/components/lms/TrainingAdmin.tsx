@@ -289,6 +289,7 @@ export default function TrainingAdmin({
               }}
             >
               <h2>{editCourse.id ? "Edit course" : "Create a course"}</h2>
+              {editCourse.id && <a className="lms-button" href={`/training-center/course/${editCourse.id}?preview=student`} target="_blank" rel="noopener noreferrer">Preview as student</a>}
               <fieldset disabled={busy}>
                 <label>
                   Course title
@@ -455,6 +456,7 @@ export default function TrainingAdmin({
                 ))}
               </select>
             </label>
+            {selectedCourse && <a className="lms-button" href={`/training-center/course/${selectedCourse.id}?preview=student`} target="_blank" rel="noopener noreferrer">Preview as student</a>}
             {blpWorkshop && <section className="lms-bank" aria-label="BLP recording upload guide">
               <h2>BLP session recordings</h2>
               <p><strong>{selectedLessons.filter(l => l.published && !workshopRecordingPending(selectedCourse!, l)).length} of {selectedLessons.length} session recordings available</strong></p>

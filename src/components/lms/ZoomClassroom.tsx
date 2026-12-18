@@ -12,6 +12,7 @@ type ClassroomProps = {
   lessonId: string;
   meetingUrl: string;
   embeddedAvailable?: boolean;
+  preview?: boolean;
   title: string;
   courseTitle: string;
   artwork: string;
@@ -19,7 +20,7 @@ type ClassroomProps = {
   classNumber: number;
 };
 const fallbackArtwork = "/images/training/hero.webp";
-export default function ZoomClassroom({ lessonId, meetingUrl, embeddedAvailable, title, courseTitle, artwork, schedule, classNumber }: ClassroomProps) {
+export default function ZoomClassroom({ lessonId, meetingUrl, embeddedAvailable, preview, title, courseTitle, artwork, schedule, classNumber }: ClassroomProps) {
   const { t } = useCourseLanguage();
   const [state, setState] = useState<"idle" | "loading" | "open">("idle");
   const [error, setError] = useState("");
@@ -75,10 +76,10 @@ export default function ZoomClassroom({ lessonId, meetingUrl, embeddedAvailable,
       <span className="pwd-live-eyebrow"><Video size={15} /><CourseText text={"PWD LIVE CLASSROOM"} /></span>
       <h3>{t(title)}</h3>
       <p>{t(courseTitle)}</p>
-      <div className="pwd-live-actions">
+      {preview ? <div className="pwd-live-actions"><button type="button" className="lms-button" disabled>Join live class</button></div> : <div className="pwd-live-actions">
         <a className="lms-button" href={meetingUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} /><CourseText text={embeddable ? "Open in Zoom" : "Join live class"} /></a>
         {embeddable && embeddedAvailable && <button ref={trigger} className="lms-button secondary" disabled={state === "loading"} onClick={connect}><CourseText text={state === "loading" ? "Opening classroom…" : "Join inside dashboard"} /></button>}
-      </div>
+      </div>}
       {error && state !== "open" && <p role="alert"><CourseText text={error} /></p>}
     </div>
     {state === "open" && createPortal(<dialog ref={dialog} className={"pwd-live-overlay" + (focused ? " pwd-live-focused" : "")} aria-label={title + " — Live classroom"} onCancel={event => { event.preventDefault(); close(); }}>

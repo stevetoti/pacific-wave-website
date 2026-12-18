@@ -22,6 +22,7 @@ export type Course = {
   coaching_ends_on?: string | null;
 };
 export type Lesson = {
+  has_live_classroom?: boolean;
   order_id?: string | null;
   recording_path?: string;
   has_recording?: boolean;

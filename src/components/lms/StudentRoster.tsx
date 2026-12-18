@@ -375,6 +375,7 @@ export default function StudentRoster({
                   {admin && <small>Ref {paymentReference(o.id)}</small>}
                 </div>
                 <div className="sr-actions">
+                  {(admin || s.group === "enrolled") && <a href={`/training-center/course/${o.course_id}?preview=student&registration=${o.id}`} target="_blank" rel="noopener noreferrer">Student view</a>}
                   {(admin || s.group === "enrolled") && <a href={`/training-center/dashboard?tab=messages&with=${o.user_id}`} target="_blank" rel="noreferrer" title="Message in the Training Centre"><MessageCircle size={16} /><span>Message</span></a>}
                   {["paid","granted"].includes(o.status) && <button type="button" className="lms-text" onClick={()=>setOnboardingStudent(o)}>Onboarding</button>}
                   <button type="button" className="lms-text sr-history" onClick={() => setProfile(o.user_id)}><History size={15} /><span>History</span></button>
