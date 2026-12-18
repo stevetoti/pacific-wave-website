@@ -356,7 +356,7 @@ function TrainingCenterContent({
   const showPrivateReplay =
     active?.published &&
     active.has_recording &&
-    ["paid", "granted"].includes(courseOrder?.status || "");
+    ["paid", "granted"].includes(courseStatus || "");
   useEffect(() => {
     if (view === "checkout" && checkout?.amount === 0 && order && (checkout.requires_approval || ["paid", "granted"].includes(order.status)))
       router.replace(`${base}/course/${checkout.id}`);
