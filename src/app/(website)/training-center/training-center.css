@@ -2776,3 +2776,77 @@
 @media(max-width:900px){.lms-personal-page .lms-personal-topic-grid,.lms-personal-page .lms-roadmap,.lms-personal-space-grid,.lms-personal-outcome-grid,.lms-personal-start ol{grid-template-columns:minmax(0,1fr);}.lms-personal-page .lms-personal-topic-copy h3,.lms-personal-page .lms-personal-topic-copy>p,.lms-personal-page .lms-roadmap h3{min-height:0;}.lms-personal-start li>svg{display:none;}.lms-personal-space-grid{gap:14px;}.lms-personal-page .lms-section{margin-top:42px;}.lms-personal-fit,.lms-personal-space,.lms-personal-page .lms-faq{padding:24px;}.lms-personal-section-heading>svg{display:none;}.lms-personal-fit-intro{display:block;}.lms-personal-fit-intro>svg{margin-bottom:13px;}.lms-personal-page .lms-banner{padding:24px;}.lms-personal-jump-nav{gap:8px;}.lms-personal-jump-nav a{font-size:12px;padding:10px 13px;}}
 
 .sd-class-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+.lms .lms-replay-cover {
+  --replay-accent: #ffc66e;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 4%, 32px);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: clamp(18px, 5%, 48px);
+  margin: 12px 0 24px;
+  border: 1px solid #424b65;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 95% 15%, #38466b, transparent 63%), #101624;
+  color: #fff;
+  cursor: pointer;
+  text-align: start;
+}
+
+.lms .lms-replay-cover:hover:not(:disabled) {
+  border-color: var(--replay-accent);
+}
+
+.lms .lms-replay-cover:focus-visible {
+  outline: 3px solid var(--replay-accent);
+  outline-offset: 4px;
+}
+
+.lms .lms-replay-cover:disabled {
+  cursor: wait;
+}
+
+.lms .lms-replay-copy, .lms .lms-replay-brand {
+  display: flex;
+  gap: clamp(6px, 1.5vw, 16px);
+}
+
+.lms .lms-replay-copy {
+  flex-direction: column;
+}
+
+.lms .lms-replay-brand {
+  align-items: center;
+  font-size: clamp(12px, 1.5vw, 18px);
+  font-weight: 700;
+}
+
+.lms .lms-replay-copy strong {
+  color: #fff;
+  font-size: clamp(21px, 4vw, 56px);
+  line-height: 1.08;
+}
+
+.lms .lms-replay-copy time {
+  color: #dce7fb;
+  font-size: clamp(13px, 1.7vw, 22px);
+}
+
+.lms .lms-replay-play {
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 8vw, 88px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #101624;
+  background: var(--replay-accent);
+}
+
+.lms .lms-replay-play svg {
+  width: 46%;
+  height: auto;
+  fill: currentColor;
+}
