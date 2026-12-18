@@ -1329,3 +1329,6 @@ App75b6eb3/live dpl_AWt8x4oqMCWn7ufz6bmUwpLuuJVX exact apex/www verified. All12l
 
 ## 2026-12-18 — [Codex] Automatic private recording covers
 Display a full-width playable replay cover with the lesson date in Vanuatu time, derived from approved published private recordings. The player keeps the existing signed URL endpoint. No thumbnail file or database migration is needed.
+
+## 2026-12-18 — [Codex] Recording thumbnails show lesson artwork
+Use the uploaded lesson thumbnail or existing training artwork on published private recordings, with a fallback training image. Overlay the lesson title, date, Recording available label and play button. Legacy text-only generated covers use the artwork fallback.

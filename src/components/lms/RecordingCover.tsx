@@ -4,6 +4,8 @@ import { Play } from "lucide-react";
 type RecordingCoverProps = {
   startsAt?: string | null;
   language: string;
+  title: string;
+  artwork?: string;
   label: string;
   playLabel: string;
   disabled: boolean;
@@ -12,6 +14,8 @@ type RecordingCoverProps = {
 
 export default function RecordingCover({
   startsAt,
+  title,
+  artwork,
   language,
   label,
   playLabel,
@@ -29,16 +33,23 @@ export default function RecordingCover({
     <button
       type="button"
       className="lms-replay-cover"
-      aria-label={[label, date, playLabel].filter(Boolean).join(" · ")}
+      aria-label={[title, label, date, playLabel].filter(Boolean).join(" · ")}
       disabled={disabled}
       onClick={onPlay}
     >
+      {artwork && (
+        <Image
+          className="lms-replay-artwork"
+          src={artwork}
+          alt=""
+          fill
+          unoptimized
+          sizes="(max-width: 700px) 100vw, 850px"
+        />
+      )}
       <span className="lms-replay-copy">
-        <span className="lms-replay-brand">
-          <Image src="/images/training/pwd-logo.png" alt="" width={28} height={28} />
-          Pacific Wave Digital
-        </span>
-        <strong>{label}</strong>
+        <span className="lms-replay-status">{label}</span>
+        <strong>{title}</strong>
         {date && <time dateTime={startsAt ?? undefined}>{date}</time>}
       </span>
       <span className="lms-replay-play" aria-hidden="true"><Play /></span>

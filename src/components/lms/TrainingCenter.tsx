@@ -1283,6 +1283,10 @@ function TrainingCenterContent({
                               ) : (
                                 <RecordingCover
                                   startsAt={active.starts_at}
+                                  title={t(active.title)}
+                                  artwork={active.thumbnail_path?.includes("-replay-cover-")
+                                    ? programs[current.slug]?.image
+                                    : classImage(current, active, lessons.findIndex((lesson) => lesson.id === active.id)) || programs[current.slug]?.image}
                                   language={language}
                                   label={t("Recording available")}
                                   playLabel={t("Play your private recording")}
