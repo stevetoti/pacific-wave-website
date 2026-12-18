@@ -2781,8 +2781,11 @@
   --replay-accent: #ffc66e;
   box-sizing: border-box;
   display: grid;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: end;
   gap: clamp(12px, 4%, 32px);
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -2790,7 +2793,7 @@
   margin: 12px 0 24px;
   border: 1px solid #424b65;
   border-radius: 16px;
-  background: radial-gradient(ellipse at 95% 15%, #38466b, transparent 63%), #101624;
+  background: #101624 url("/images/training/hero.webp") center / cover no-repeat;
   color: #fff;
   cursor: pointer;
   text-align: start;
@@ -2809,25 +2812,41 @@
   cursor: wait;
 }
 
-.lms .lms-replay-copy, .lms .lms-replay-brand {
-  display: flex;
-  gap: clamp(6px, 1.5vw, 16px);
+.lms .lms-replay-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #101624 0%, #101624ed 26%, #10162488 52%, #10162410 80%);
+}
+
+.lms .lms-replay-artwork {
+  z-index: -2;
+  object-fit: cover;
 }
 
 .lms .lms-replay-copy {
+  display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1.25vw, 12px);
 }
 
-.lms .lms-replay-brand {
-  align-items: center;
-  font-size: clamp(12px, 1.5vw, 18px);
+.lms .lms-replay-status {
+  border-radius: 4px;
+  padding: .22em .55em;
+  background: #101624;
+  color: var(--replay-accent);
+  font-size: clamp(12px, 1.5vw, 17px);
   font-weight: 700;
 }
 
 .lms .lms-replay-copy strong {
   color: #fff;
-  font-size: clamp(21px, 4vw, 56px);
-  line-height: 1.08;
+  font-size: clamp(18px, 3vw, 38px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #0b0f19;
 }
 
 .lms .lms-replay-copy time {
