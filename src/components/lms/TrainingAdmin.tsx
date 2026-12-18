@@ -462,7 +462,7 @@ export default function TrainingAdmin({
                 <li>Select the matching session below. Its title, date, time and lesson notes are already prepared.</li>
                 <li>Use the separate Class recordings panel to upload MP4/WebM or add YouTube links.</li>
                 <li>Keep Student enrolment set to Shared course lesson so every approved BLP participant can watch.</li>
-                <li>Click Publish recordings in the recording panel to release the replay to approved students.</li>
+                <li>Click Publish recordings to release the replay to approved students. Uploaded videos automatically show a recording cover using the lesson’s scheduled date.</li>
               </ol>
               <p>Topics without recordings stay as locked previews. Publishing recordings replaces the preview with playback for approved participants only.</p>
             </section>}

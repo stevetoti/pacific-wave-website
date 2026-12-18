@@ -45,6 +45,7 @@ const ZoomClassroom = dynamic(() => import("./ZoomClassroom"), { ssr: false });
 const QuizPlayer = dynamic(() => import("./QuizPlayer"));
 const StudentDashboard = dynamic(() => import("./StudentDashboard"));
 import LessonThumbnail from "./LessonThumbnail";
+import RecordingCover from "./RecordingCover";
 import NotificationBell from "./NotificationBell";
 import PaymentOptions from "./PaymentOptions";
 import StudentAccountMenu from "./StudentAccountMenu";
@@ -320,6 +321,16 @@ function TrainingCenterContent({
   const checkoutPersonal = checkout ? personalOffer(checkout.slug) : undefined;
   const order = orders.find((o) => o.course_id === checkout?.id);
   const courseOrder = orders.find((o) => o.course_id === current?.id);
+  function openPrivateRecording(id: string) {
+    void run(async () => {
+      const recording = await api(`recording?id=${id}`);
+      setRecordingUrl({ id, url: recording.url });
+    });
+  }
+  const showPrivateReplay =
+    active?.published &&
+    active.has_recording &&
+    ["paid", "granted"].includes(courseOrder?.status || "");
   useEffect(() => {
     if (view === "checkout" && checkout?.amount === 0 && order && (checkout.requires_approval || ["paid", "granted"].includes(order.status)))
       router.replace(`${base}/course/${checkout.id}`);
@@ -1241,7 +1252,7 @@ function TrainingCenterContent({
                                 ? `${when(active.starts_at, language)} · VANUATU TIME`
                                 : "ON-DEMAND LESSON"} />
                             </p>
-                            {classImage(current,active,lessons.findIndex(l=>l.id===active.id)) && (
+                            {!showPrivateReplay && classImage(current,active,lessons.findIndex(l=>l.id===active.id)) && (
                               <LessonThumbnail
                                 url={classImage(current,active,lessons.findIndex(l=>l.id===active.id))}
                                 cover
@@ -1249,6 +1260,37 @@ function TrainingCenterContent({
                               />
                             )}
                             <h2>{t(active.title)}</h2>
+                            {showPrivateReplay && (
+                              recordingUrl?.id === active.id ? (
+                                <>
+                                  <video
+                                    key={recordingUrl.url}
+                                    className="lms-video"
+                                    controls
+                                    autoPlay
+                                    preload="metadata"
+                                    controlsList="nodownload"
+                                    src={recordingUrl.url}
+                                  ><CourseText text={"Your browser does not support video playback."} /></video>
+                                  <button
+                                    className="lms-text"
+                                    disabled={busy}
+                                    onClick={() => openPrivateRecording(active.id)}
+                                  >
+                                    {t("Refresh recording link")}
+                                  </button>
+                                </>
+                              ) : (
+                                <RecordingCover
+                                  startsAt={active.starts_at}
+                                  language={language}
+                                  label={t("Recording available")}
+                                  playLabel={t("Play your private recording")}
+                                  disabled={busy}
+                                  onPlay={() => openPrivateRecording(active.id)}
+                                />
+                              )
+                            )}
                             {active.published && active.meeting_url && ["paid", "granted"].includes(courseOrder?.status || "") && (
                               <ZoomClassroom key={active.id} lessonId={active.id} meetingUrl={active.meeting_url} embeddedAvailable={active.embedded_zoom_available} title={t(active.title)} courseTitle={t(current.title)} artwork={classImage(current, active, lessons.findIndex(l => l.id === active.id)) || programs[current.slug]?.image || "/images/training/hero.webp"} schedule={active.starts_at ? when(active.starts_at, language) : undefined} classNumber={active.position} />
                             )}
@@ -1283,40 +1325,6 @@ function TrainingCenterContent({
                               </div>
                             ) : (
                               <>
-                                {active.has_recording && (
-                                  <>
-                                    <button
-                                      className="lms-button"
-                                      disabled={busy}
-                                      onClick={() =>
-                                        run(async () => {
-                                          const r = await api(
-                                            `recording?id=${active.id}`,
-                                          );
-                                          setRecordingUrl({
-                                            id: active.id,
-                                            url: r.url,
-                                          });
-                                        })
-                                      }
-                                    >
-                                      <PlayCircle size={18} />{" "}
-                                      {t(recordingUrl?.id === active.id
-                                        ? "Refresh recording link"
-                                        : "Play your private recording")}
-                                    </button>
-                                    {recordingUrl?.id === active.id && (
-                                      <video
-                                        key={recordingUrl.url}
-                                        className="lms-video"
-                                        controls
-                                        preload="metadata"
-                                        controlsList="nodownload"
-                                        src={recordingUrl.url}
-                                      ><CourseText text={"Your browser does not support video playback."} /></video>
-                                    )}
-                                  </>
-                                )}
                                 <ZoomRecording lesson={active} />
                                 <YouTubeRecordings key={active.id} lesson={active} />
                                 <DriveRecording key={`drive-${active.id}`} url={active.drive_recording_url}
