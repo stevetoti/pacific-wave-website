@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, type ReactNode } from 'react';
+import OnlineBusinessWorkbook from "@/components/OnlineBusinessWorkbook";
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -296,6 +297,12 @@ export default function HomePage({ articles }: { articles?: ReactNode }) {
           </svg>
         </div>
       </section>
+
+      <div className="bg-white px-4 pb-4 pt-7 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <OnlineBusinessWorkbook placement="home" />
+        </div>
+      </div>
 
       {/* Services Section - Enhanced */}
       <section className="section-padding bg-white">

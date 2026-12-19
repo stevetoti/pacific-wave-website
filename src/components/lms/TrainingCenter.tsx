@@ -1,4 +1,5 @@
 "use client";
+import OnlineBusinessWorkbook from "@/components/OnlineBusinessWorkbook";
 import { hasRegistrationDetails, type RegistrationDetails } from "@/lib/lms/registration-details";
 import {formatCourseDate} from "@/lib/lms/course-date";
 import type {CourseLanguage} from "@/lib/lms/course-language";
@@ -501,6 +502,9 @@ function TrainingCenterContent({
                     </div>
                   </div>
                 </section>
+                <div className="my-8">
+                  <OnlineBusinessWorkbook placement="training-center" />
+                </div>
                 <section id="courses" className="lms-section">
                   <div className="lms-section-head">
                     <div>
