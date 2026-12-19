@@ -1335,3 +1335,6 @@ Use the uploaded lesson thumbnail or existing training artwork on published priv
 
 ## 2026-12-18 — [Codex] Read-only student course preview
 Staff can open the regular lesson view as an approved student or from a specific registration. Staff permissions are checked on course and recording requests. Preview does not create enrollments or run student progress, meeting join or messaging actions.
+
+## 2026-12-19 — [Codex] Free online business workbook placements
+Added the approved BuildProfitAI cover and signup on the home page, public Training Centre catalogue and Vanuatu training page. The full signup URL carries source and page attribution. The catalogue placement is confined to the public catalogue view.

@@ -1,3 +1,4 @@
+import OnlineBusinessWorkbook from "@/components/OnlineBusinessWorkbook";
 import { socialMetadata } from "@/lib/seo/social-metadata";
 import { novemberOutline as paths } from "@/lib/training/outline";
 import Link from "next/link";
@@ -192,6 +193,9 @@ export default async function TrainingPage() {
             </div>
           ))}
         </div>
+      </div>
+      <div className="mx-auto max-w-[1200px] px-5 pt-10 sm:px-6">
+        <OnlineBusinessWorkbook placement="vanuatu-training" />
       </div>
       <section className="training-section">
         <div className="grid md:grid-cols-[.8fr_1.2fr] gap-10">
