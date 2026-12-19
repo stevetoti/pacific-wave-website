@@ -20,20 +20,20 @@ export default function OnlineBusinessWorkbook({ placement }: { placement: Place
             <BookOpen aria-hidden="true" size={17} /> Free 30-day workbook
           </p>
           <h2 id="online-business-workbook" className="text-2xl font-bold leading-tight sm:text-3xl">
-            Start and Grow an Online Business
+            Start and Grow a Digital Agency
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#dce5f1] sm:text-base">
-            Choose a digital agency, online store, or service business. Use the worksheets to test your first offer and plan your first 30 days.
+            Use the 14-day Digi Assist AI trial to build an agency website, find leads, and plan your first project selling websites, AI automation, or software.
           </p>
           <a href={signup.href} className="mt-5 inline-flex min-h-12 max-w-full items-center justify-center gap-2 rounded-lg bg-[#f5be48] px-4 py-3 text-center text-sm font-bold !text-[#132033] transition-colors hover:bg-[#ffd681] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f8d184] sm:text-base">
             Get the free workbook <ArrowUpRight aria-hidden="true" size={17} className="shrink-0" />
           </a>
-          <p className="mt-3 text-sm text-[#dce5f1]">Sign up at BuildProfitAI for the PDF and Toti’s welcome video.</p>
+          <p className="mt-3 text-sm text-[#dce5f1]">Sign up at BuildProfitAI to get the PDF by email.</p>
         </div>
         <Image
-          src="/images/online-business-workbook.webp"
-          alt="Start and Grow an Online Business workbook by Steve and Toti"
-          width={1025}
+          src="/images/digital-agency-workbook.webp"
+          alt="Start and Grow a Digital Agency workbook by Steve and Toti"
+          width={1026}
           height={1450}
           sizes="(min-width: 1024px) 144px, 112px"
           className="hidden h-auto w-full rounded-sm border border-[#e4b95f]/30 shadow-lg sm:block"

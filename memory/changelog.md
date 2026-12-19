@@ -1338,3 +1338,7 @@ Staff can open the regular lesson view as an approved student or from a specific
 
 ## 2026-12-19 — [Codex] Free online business workbook placements
 Added the approved BuildProfitAI cover and signup on the home page, public Training Centre catalogue and Vanuatu training page. The full signup URL carries source and page attribution. The catalogue placement is confined to the public catalogue view.
+
+## 2026-12-19 — [Codex] Refocus the workbook cards on digital agencies
+
+- Updated the title, cover, and copy to feature the 14-day Digi Assist AI trial with the existing BuildProfitAI tracking URLs.
