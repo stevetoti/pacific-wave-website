@@ -5,6 +5,7 @@ import BlogImage from '@/components/blog/BlogImage';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
+import { articleServiceLinks } from '@/lib/article-service-links';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import {
@@ -17,7 +18,6 @@ import {
   generateArticleSchema,
   generateBreadcrumbSchema,
   generateImageObjectSchema,
-  addInternalLinks,
   enhanceImagesForSEO,
 } from '@/lib/blog';
 import TableOfContents from '@/components/blog/TableOfContents';
@@ -133,8 +133,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const wasUpdated = post.updated_at && post.updated_at !== post.created_at;
   
   // Process content with internal links and enhanced images for SEO
-  const linkedContent = addInternalLinks(post.content || '');
-  const processedContent = enhanceImagesForSEO(linkedContent);
+  const processedContent = enhanceImagesForSEO(post.content || '');
 
   return (
     <>
@@ -247,7 +246,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               {/* Article Body */}
               <div className="prose prose-lg prose-deep-blue max-w-none">
                 <ReactMarkdown
-                  rehypePlugins={[rehypeRaw, rehypeSanitize]}
+                  rehypePlugins={[rehypeRaw, rehypeSanitize, [articleServiceLinks, post.slug]]}
                   components={{
                     h1: ({ children }) => <h2 className="text-2xl md:text-3xl font-bold text-deep-blue font-heading mt-12 mb-6">{children}</h2>,
                     h2: ({ children }) => {
@@ -344,7 +343,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </div>
 
               {/* Related Services */}
-              <RelatedServices category={post.category} />
+              <RelatedServices slug={post.slug} category={post.category} />
 
               {/* Newsletter CTA */}
               <NewsletterCTA />

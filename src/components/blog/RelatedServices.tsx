@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 interface RelatedServicesProps {
   category: string | null;
+  slug: string;
 }
 
 const servicesByCategory: Record<string, { title: string; description: string; icon: string; href: string }[]> = {
@@ -38,10 +39,25 @@ const defaultServices = [
   { title: 'Digital Marketing', description: 'Grow your online presence', icon: '📣', href: '/services/digital-marketing' },
 ];
 
-export default function RelatedServices({ category }: RelatedServicesProps) {
-  const services = category && servicesByCategory[category] 
-    ? servicesByCategory[category] 
-    : defaultServices;
+const featured = {
+  ecommerce: { title: 'Plan your online store', description: 'Connect your catalogue, payment options and local delivery', icon: '🛒', href: '/services/ecommerce' },
+  seo: { title: 'SEO services in Vanuatu', description: 'Check which pages Google can find and which searches bring enquiries', icon: '🔍', href: '/services/seo' },
+  software: { title: 'Custom software development', description: 'Plan a portal or business system around your daily work', icon: '💻', href: '/services/software-development' },
+  automation: { title: 'AI and workflow automation', description: 'Decide which steps to automate and when to involve a person', icon: '🤖', href: '/services/ai-automation' },
+};
+
+function featuredService(slug: string) {
+  if (/ecommerce|online-store/.test(slug) || slug === 'pwd-weekly-2026-11-30') return featured.ecommerce;
+  if (/^seo-/.test(slug) || slug === 'pwd-weekly-2026-11-16') return featured.seo;
+  if (/custom-software/.test(slug) || slug === 'pwd-weekly-2026-12-07') return featured.software;
+  if (/ai-solutions|business-automation/.test(slug) || slug === 'pwd-weekly-2026-11-23') return featured.automation;
+}
+
+export default function RelatedServices({ category, slug }: RelatedServicesProps) {
+  const primary = featuredService(slug);
+  const categoryLinks = category && Object.hasOwn(servicesByCategory, category) ? servicesByCategory[category] : [];
+  const options = [...(primary ? [primary] : []), ...categoryLinks, ...defaultServices];
+  const services = options.filter((item, i) => options.findIndex(other => other.href === item.href) === i).slice(0, 3);
 
   return (
     <div className="mt-12 p-8 bg-gray-50 rounded-2xl border border-gray-100">

@@ -1,0 +1,4 @@
+date,agent,scope,before,after
+2026-12-21,Codex,article links,service fragments and linked headings,direct contextual links and deduplicated service cards
+2026-12-21,Codex,about,missing canonical,absolute self canonical
+2026-12-21,Codex,service pages,generic actions and project examples below FAQs,local examples near top and specific enquiry actions

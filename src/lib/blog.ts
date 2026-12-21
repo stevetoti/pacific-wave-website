@@ -279,68 +279,6 @@ export function addHeadingIds(content: string): string {
 // ==========================================
 
 /**
- * Add internal links to blog content for SEO
- * Links service-related terms to the services page
- */
-export function addInternalLinks(content: string): string {
-  // Map keywords to specific service section anchors
-  // Uses HTML anchor tags since content is stored as HTML
-  const linkMap: { pattern: RegExp; url: string }[] = [
-    // Web Development - links to #web-development section
-    { 
-      pattern: /\b(web development|website development|web design)\b(?![^<]*>|[^<]*<\/a>)/gi, 
-      url: '/services#web-development'
-    },
-    // AI Solutions - links to #ai-solutions section
-    { 
-      pattern: /\b(AI automation|artificial intelligence|AI solutions|AI-powered)\b(?![^<]*>|[^<]*<\/a>)/gi, 
-      url: '/services#ai-solutions'
-    },
-    // Mobile Apps - links to #mobile-apps section
-    { 
-      pattern: /\b(mobile app development|mobile apps|app development)\b(?![^<]*>|[^<]*<\/a>)/gi, 
-      url: '/services#mobile-apps'
-    },
-    // Digital Marketing - links to #digital-marketing section
-    { 
-      pattern: /\b(digital marketing|SEO|search engine optimization)\b(?![^<]*>|[^<]*<\/a>)/gi, 
-      url: '/services#digital-marketing'
-    },
-    // Business Automation - links to #business-automation section
-    { 
-      pattern: /\b(business automation|workflow automation)\b(?![^<]*>|[^<]*<\/a>)/gi, 
-      url: '/services#business-automation'
-    },
-    // Cloud & Hosting - links to #cloud-hosting section
-    { 
-      pattern: /\b(cloud hosting|cloud infrastructure|managed hosting)\b(?![^<]*>|[^<]*<\/a>)/gi, 
-      url: '/services#cloud-hosting'
-    },
-    // Contact links
-    { 
-      pattern: /\b(contact us|get in touch|reach out|free consultation)\b(?![^<]*>|[^<]*<\/a>)/gi, 
-      url: '/contact'
-    },
-  ];
-
-  let processedContent = content;
-  const linkedTerms = new Set<string>();
-
-  // Only link each term once (first occurrence)
-  for (const { pattern, url } of linkMap) {
-    processedContent = processedContent.replace(pattern, (match) => {
-      const lowerMatch = match.toLowerCase();
-      if (linkedTerms.has(lowerMatch)) return match;
-      linkedTerms.add(lowerMatch);
-      // Use HTML anchor tag since content is stored as HTML
-      return `<a href="${url}" class="text-vibrant-orange hover:text-soft-orange underline">${match}</a>`;
-    });
-  }
-
-  return processedContent;
-}
-
-/**
  * Auto-insert links to related blog articles based on keyword matching
  * Inserts up to maxLinks links to other articles
  */

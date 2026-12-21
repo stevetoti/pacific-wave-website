@@ -16,6 +16,14 @@ interface ServicePageContentProps {
 }
 
 export default function ServicePageContent({ service, relatedServices }: ServicePageContentProps) {
+  const actions: Record<string, string> = {
+    'web-development': 'Discuss your website build',
+    'software-development': 'Plan your software project',
+    'ai-automation': 'Discuss a workflow',
+    ecommerce: 'Plan your online store',
+    seo: 'Request an SEO review',
+    'online-payment-integration': 'Contact us about payments',
+  };
   return (
     <>
       {/* Hero */}
@@ -56,7 +64,7 @@ export default function ServicePageContent({ service, relatedServices }: Service
             <FadeInView delay={0.3}>
               <div className="flex flex-wrap gap-4">
                 <Link href={service.slug === 'online-payment-integration' ? '/contact#enquiry-form' : '/get-started'} className="btn-primary text-lg !px-8 !py-4">
-                  {service.slug === 'online-payment-integration' ? 'Contact us about payments' : 'Get Started'}
+                  {actions[service.slug] ?? 'Get Started'}
                 </Link>
                 <Link href={service.slug === 'online-payment-integration' ? '#payment-options' : '/contact'} className="btn-secondary text-lg !px-8 !py-4">
                   {service.slug === 'online-payment-integration' ? 'View payment options' : 'Talk to Us'}
@@ -76,6 +84,37 @@ export default function ServicePageContent({ service, relatedServices }: Service
           </svg>
         </div>
       </section>}
+
+      {['web-development', 'software-development', 'ai-automation'].includes(service.slug) ? (
+        <section className="section-padding bg-light-gray" aria-labelledby="project-example">
+          <div className="container-max max-w-4xl">
+            <p className="font-semibold text-deep-blue mb-3">Built by Pacific Wave Digital</p>
+            <h2 id="project-example" className="text-2xl sm:text-3xl font-bold font-heading text-deep-blue mb-4">How the PWD Training Centre works</h2>
+            <p className="text-gray-600 leading-relaxed mb-6">A student chooses a course, enrols and selects a payment option in vatu. Once enrolled, they can open their private workspace to join live classes and watch recordings.</p>
+            <Link href="/portfolio/pwd-training-centre" className="btn-primary">Read the PWD Training Centre case study</Link>
+          </div>
+        </section>
+      ) : null}
+
+      {['web-design', 'web-development', 'ecommerce'].includes(service.slug) ? (
+        <section className="section-padding bg-white" aria-labelledby="client-work">
+          <div className="container-max max-w-4xl">
+            <h2 id="client-work" className="text-2xl sm:text-3xl font-bold font-heading text-deep-blue mb-4">Website work for Vanuatu businesses</h2>
+            <p className="text-gray-600 leading-relaxed mb-6">See how Port Vila shoppers browse groceries, fill a basket and check delivery details on Aelan Basket.</p>
+            <div className="flex flex-wrap gap-6 text-deep-blue font-semibold">
+              <Link href="/portfolio/aelan-basket" className="underline underline-offset-4">Aelan Basket: online grocery storefront</Link>
+              {service.slug !== 'ecommerce' ? <><Link href="/portfolio/enauwi-beach-resort" className="underline underline-offset-4">E’Nauwi Beach Resort: resort website</Link><Link href="/portfolio/lapita-beach" className="underline underline-offset-4">Lapita Beach: stays and tours website</Link></> : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {service.slug === 'seo' && (
+        <section className="container-max mt-12 max-w-4xl" aria-labelledby="coverage-example">
+          <h2 id="coverage-example" className="text-2xl font-heading font-bold text-deep-blue mb-3">Can Google find the pages you sell from?</h2>
+          <p>For example, a resort’s homepage may appear in search while its accommodation page is missing. We check the URL in Search Console, review the links to it and show you what to fix first. The follow-up report tracks indexing, clicks and any enquiries we can verify.</p>
+        </section>
+      )}
 
       {/* Intro */}
       <section className="section-padding bg-white">
@@ -200,30 +239,6 @@ export default function ServicePageContent({ service, relatedServices }: Service
           )}
         </div>
       </section>
-
-      {['web-development', 'software-development', 'ai-automation'].includes(service.slug) ? (
-        <section className="section-padding bg-light-gray" aria-labelledby="project-example">
-          <div className="container-max max-w-4xl">
-            <p className="font-semibold text-deep-blue mb-3">Built by Pacific Wave Digital</p>
-            <h2 id="project-example" className="text-2xl sm:text-3xl font-bold font-heading text-deep-blue mb-4">See our own training platform in Vanuatu</h2>
-            <p className="text-gray-600 leading-relaxed mb-6">Course enrolment, VUV payment options, live teaching and private student workspaces show how we connect a public website with the software behind it.</p>
-            <Link href="/portfolio/pwd-training-centre" className="btn-primary">Read the PWD Training Centre case study</Link>
-          </div>
-        </section>
-      ) : null}
-
-      {['web-design', 'web-development', 'ecommerce'].includes(service.slug) ? (
-        <section className="section-padding bg-white" aria-labelledby="client-work">
-          <div className="container-max max-w-4xl">
-            <h2 id="client-work" className="text-2xl sm:text-3xl font-bold font-heading text-deep-blue mb-4">Website work for Vanuatu businesses</h2>
-            <p className="text-gray-600 leading-relaxed mb-6">Explore our work for local retail and tourism businesses.</p>
-            <div className="flex flex-wrap gap-6 text-deep-blue font-semibold">
-              <Link href="/portfolio/aelan-basket" className="underline underline-offset-4">Aelan Basket: online grocery storefront</Link>
-              {service.slug !== 'ecommerce' ? <><Link href="/portfolio/enauwi-beach-resort" className="underline underline-offset-4">E’Nauwi Beach Resort: resort website</Link><Link href="/portfolio/lapita-beach" className="underline underline-offset-4">Lapita Beach: stays and tours website</Link></> : null}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       {/* Related services */}
       <section className="section-padding bg-white">

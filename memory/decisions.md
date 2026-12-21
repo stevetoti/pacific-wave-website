@@ -333,3 +333,6 @@ An existing student selecting a new paid course proceeds directly to payment usi
 
 ## 2026-11-30 — [Codex] SEO priorities and truthful reporting
 Improve existing service URLs rather than duplicate thin pages. Empty alt remains correct for decorative art; article covers receive authored text/title fallback. Reviews must reflect genuine experiences without incentives or positive-only selection. Google cached indexing issues and live fetch success are separate signals; do not claim current compromise or guaranteed ranking. Preserve private training noindex/access gates.
+
+## 2026-12-21 — [Codex] Render contextual links after sanitization
+- One generated link per paragraph and destination, three per article. Preserve authored links and headings. Keep existing article approvals and database records intact. Use matching related service cards.

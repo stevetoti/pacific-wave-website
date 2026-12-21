@@ -63,7 +63,7 @@ export const servicePages: ServicePageData[] = [
     serviceType: 'Web Design',
     heroBadge: 'Web Design',
     heroSubtitle:
-      'Mobile-first websites from Port Vila, shaped around your customers, your business and the next step you want visitors to take.',
+      'Planning a website in Port Vila? We design around what customers need to do first, from browsing products to requesting a booking.',
     gradient: 'from-blue-500 to-cyan-500',
     icon: '🎨',
     intro: [
@@ -182,7 +182,7 @@ export const servicePages: ServicePageData[] = [
     label: 'Web Development',
     h1: 'Web Development in Vanuatu',
     metaDescription:
-      'Web development in Vanuatu by a Port Vila based website development company. Modern, fast, secure websites and web applications for Pacific Island businesses.',
+      'Port Vila web developers building booking systems, customer portals and business websites in Vanuatu. See local projects and discuss your build.',
     keywords: [
       'web development Vanuatu',
       'website development company Vanuatu',
@@ -193,12 +193,12 @@ export const servicePages: ServicePageData[] = [
     serviceType: 'Web Development',
     heroBadge: 'Web Development',
     heroSubtitle:
-      'A website development company based in Port Vila, building modern, secure websites and web applications that stay fast and reliable — even across Pacific distances.',
+      'Need a website that handles bookings or customer accounts? We build business websites and web applications in Port Vila for customers across Vanuatu.',
     gradient: 'from-blue-500 to-cyan-500',
     icon: '💻',
     intro: [
-      'There is a difference between a website that merely exists and one that works hard for your business every day. As a website development company based in Vanuatu, Pacific Wave Digital builds the second kind: fast, secure, properly engineered sites and web applications that keep working through slow connections, power cuts, and cyclone season.',
-      'We build with modern technology — React, Next.js, and TypeScript — the same stack used by leading companies worldwide, deployed on global hosting infrastructure. That matters here more than almost anywhere: because Vanuatu sits at the end of long undersea cables, a site hosted on a single distant server feels slow. We deploy to content delivery networks with edge locations close to your visitors, so your site is quick for a customer in Port Vila and a traveller in Melbourne alike.',
+      'A guest checking room availability on a phone and a staff member updating bookings have different needs. We plan both sides of the website together, including what happens when a connection drops during an enquiry.',
+      'For a customer in Port Vila or a traveller in Melbourne, large images and unnecessary downloads can make a site hard to use. We optimise images, cache public pages where appropriate and test the most important journeys on small screens.',
       'Beyond standard websites, we develop web applications: customer portals, booking systems, membership areas, dashboards, and integrations that connect your website to the tools you already use. If your business runs on spreadsheets and manual emails, a well-built web application can quietly remove hours of work every week.',
     ],
     benefitsHeading: 'Why businesses choose our web development',
@@ -215,7 +215,7 @@ export const servicePages: ServicePageData[] = [
         icon: '🌏',
         title: 'Hosting built for the Pacific',
         description:
-          'Global content delivery and reliable cloud hosting, so island connectivity issues on our end never take your site down or slow it to a crawl.',
+          'Cloud hosting and distributed content delivery help visitors load public pages without relying on a server in your office.',
       },
       {
         icon: '🔒',
@@ -304,7 +304,7 @@ export const servicePages: ServicePageData[] = [
     label: 'Software Development',
     h1: 'Custom Software Development in Vanuatu',
     metaDescription:
-      'Custom software development in Vanuatu. A Port Vila software company building business systems, portals, and automation for Pacific companies, NGOs, and government.',
+      'Custom software in Vanuatu for teams managing bookings, payments and records. Explore our training platform and plan your own system.',
     keywords: [
       'custom software development Vanuatu',
       'software company Vanuatu',
@@ -315,7 +315,7 @@ export const servicePages: ServicePageData[] = [
     serviceType: 'Custom Software Development',
     heroBadge: 'Custom Software',
     heroSubtitle:
-      'A software company in Port Vila building the business systems Pacific organisations actually need — replacing spreadsheets, paper, and manual processes with tools that fit how you work.',
+      'Still copying the same details between spreadsheets? We build portals and business systems in Port Vila around the way your staff work.',
     gradient: 'from-indigo-500 to-purple-500',
     icon: '⚙️',
     intro: [
@@ -665,7 +665,7 @@ export const servicePages: ServicePageData[] = [
     label: 'E-commerce',
     h1: 'E-commerce Website Development in Vanuatu',
     metaDescription:
-      'E-commerce website development in Vanuatu. Online stores built in Port Vila with payment options that work locally — sell to Vanuatu, the Pacific, and the world.',
+      'Build an online store in Vanuatu with local payment and delivery options. See the Aelan Basket grocery storefront and plan your catalogue.',
     keywords: [
       'ecommerce website Vanuatu',
       'online store Vanuatu',
@@ -676,7 +676,7 @@ export const servicePages: ServicePageData[] = [
     serviceType: 'E-commerce Development',
     heroBadge: 'E-commerce',
     heroSubtitle:
-      'Online stores built in Port Vila — with payment and delivery options designed around how commerce actually works in Vanuatu, not how it works in Silicon Valley.',
+      'From product photos to delivery details, we help Vanuatu businesses turn a catalogue into an online store customers can use on their phones.',
     gradient: 'from-purple-500 to-pink-500',
     icon: '🛒',
     intro: [
@@ -904,7 +904,7 @@ export const servicePages: ServicePageData[] = [
   "slug": "ai-automation",
   "label": "AI & Automation",
   "h1": "AI Automation in Vanuatu & the Pacific",
-  "metaDescription": "AI chatbots, business assistants and workflow automation from Port Vila. Practical AI solutions for Vanuatu and Pacific businesses, with training and human oversight.",
+  "metaDescription": "Plan AI automation in Vanuatu with a Port Vila team. Route enquiries, automate routine tasks and keep important decisions with your staff.",
   "keywords": [
     "AI automation Vanuatu",
     "AI chatbot Vanuatu",
@@ -913,7 +913,7 @@ export const servicePages: ServicePageData[] = [
   ],
   "serviceType": "AI and Business Automation",
   "heroBadge": "AI & Business Automation",
-  "heroSubtitle": "Connect customer enquiries, business information and everyday tasks with AI and workflow automation built around how your team works in Vanuatu and the Pacific.",
+  "heroSubtitle": "Which enquiries should your staff handle personally? For example, an assistant can answer opening hours and pass a custom quote request to a person.",
   "gradient": "from-orange-500 to-red-500",
   "icon": "🤖",
   "intro": [
@@ -1104,7 +1104,7 @@ export const servicePages: ServicePageData[] = [
   "slug": "online-payment-integration",
   "label": "Payment Integration",
   "h1": "Online Payment Integration in Vanuatu",
-  "metaDescription": "Connect online checkout and mobile-wallet payment workflows for your Vanuatu business. Explore Stripe, MyCash, M-Vatu and PayPal with PWD. Contact us to assess your options.",
+  "metaDescription": "Explore Stripe, MyCash, M-Vatu and PayPal for your Vanuatu business. Check which payment options fit your online checkout.",
   "keywords": [
     "online payment integration Vanuatu",
     "payment gateway Vanuatu",

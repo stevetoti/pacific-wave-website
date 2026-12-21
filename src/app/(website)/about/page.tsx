@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'About Us',
+  alternates: { canonical: 'https://pacificwavedigital.com/about' },
   description:
     'Learn about Pacific Wave Digital — a digital agency based in Vanuatu. Founded by Stephen Totimeh, we bring world-class AI solutions, web development, and digital transformation to the Pacific.',
   keywords: [

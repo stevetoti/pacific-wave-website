@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint src",
     "test": "node --conditions=react-server --import tsx --test tests/*.test.ts",
+    "test:seo": "node --import tsx --test tests/render/*.test.ts tests/enquiry-tracking.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

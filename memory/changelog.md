@@ -1342,3 +1342,6 @@ Added the approved BuildProfitAI cover and signup on the home page, public Train
 ## 2026-12-19 — [Codex] Refocus the workbook cards on digital agencies
 
 - Updated the title, cover, and copy to feature the 14-day Digi Assist AI trial with the existing BuildProfitAI tracking URLs.
+
+## 2026-12-21 — [Codex] PWD SEO corrections
+- Starting from verified production main d9b387e. Scope includes article rendering, service evidence, About metadata and enquiry verification.
