@@ -1,10 +1,10 @@
 // Packages and running costs for the unlisted /quote page.
-// Prices and inclusions follow the PWD master quotation (PWD-MQ-2026). Provider costs are
+// Inclusions follow the PWD master quotation (PWD-MQ-2026). Prices set by Stephen on 2026-12-30. Provider costs are
 // rounded estimates at about VUV 118 to USD 1 (October 2026). Never name the underlying
 // vendors or AI models here: describe what each item is and why it is needed.
 
 export interface QuotePackage {
-  id: 'starter' | 'essential' | 'professional' | 'enterprise';
+  id: 'essential' | 'professional' | 'enterprise';
   name: string;
   tagline: string;
   bestFor: string;
@@ -13,7 +13,6 @@ export interface QuotePackage {
   includes: string[];
   everythingIn?: string;
   popular?: boolean;
-  note?: string;
 }
 
 export interface RunningCost {
@@ -27,29 +26,11 @@ export const quoteCurrency = 'VUV';
 
 export const quotePackages: QuotePackage[] = [
   {
-    id: 'starter',
-    name: 'Starter Special',
-    tagline: 'Small businesses, startups & community groups',
-    bestFor: 'Organisations just getting started online',
-    price: 350000,
-    delivery: '2 – 3 weeks',
-    includes: [
-      'Professional template-based website, up to 5 pages',
-      'Mobile-friendly design',
-      'Contact form & WhatsApp button',
-      'Basic SEO setup',
-      'SSL security, hosting & domain setup',
-      '1 revision round',
-      '14 days post-launch support',
-    ],
-    note: 'Available on request, subject to eligibility.',
-  },
-  {
     id: 'essential',
     name: 'Essential',
     tagline: 'Digital Presence',
     bestFor: 'Organisations that need a professional, secure online presence',
-    price: 500000,
+    price: 350000,
     delivery: '3 – 4 weeks',
     includes: [
       'Custom-designed website, up to 8 pages',
@@ -70,7 +51,7 @@ export const quotePackages: QuotePackage[] = [
     name: 'Professional',
     tagline: 'Digital Growth',
     bestFor: 'Organisations ready to serve clients and take bookings or payments online',
-    price: 750000,
+    price: 500000,
     delivery: '5 – 7 weeks',
     popular: true,
     everythingIn: 'Essential',
@@ -92,7 +73,7 @@ export const quotePackages: QuotePackage[] = [
     name: 'Enterprise',
     tagline: 'Digital Transformation',
     bestFor: 'Organisations digitising internal operations end to end',
-    price: 1000000,
+    price: 700000,
     delivery: '8 – 10 weeks',
     everythingIn: 'Professional',
     includes: [
@@ -140,7 +121,7 @@ export const quoteTerms: string[] = [
   'Work begins once the quotation is accepted in writing and the 70% deposit is received.',
   'Third-party costs (domain renewals, premium plugins, AI usage, SMS or WhatsApp messaging fees and payment-gateway charges) are not included and are billed at cost or paid directly by the client.',
   'Annual hosting is included for the first 12 months; renewal is quoted separately.',
-  'Essential, Professional and Enterprise include two rounds of revisions per milestone; Starter Special includes one revision round. Additional features or pages outside the agreed scope are quoted separately before work proceeds.',
+  'Every package includes two rounds of revisions per milestone. Additional features or pages outside the agreed scope are quoted separately before work proceeds.',
   'On full payment, the client owns its website content, branding, domain and data.',
   'Timelines assume timely provision of content, feedback and approvals by the client.',
 ];

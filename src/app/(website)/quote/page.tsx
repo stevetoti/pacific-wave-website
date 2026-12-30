@@ -50,8 +50,6 @@ const assistantModes = [
   },
 ];
 
-const paidPackages = quotePackages.filter(p => p.id !== 'starter');
-
 function Check() {
   return (
     <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-1 h-4 w-4 flex-none text-vibrant-orange">
@@ -74,7 +72,7 @@ export default function QuotePage() {
           <p className="mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-blue-100 print:text-gray-600 print:text-xs">
             Every package is delivered end to end by our in-house team: design, build, AI integration, training and support.
             Every website starts with keyword research, so your pages target the searches your customers actually type, and
-            from Essential upwards it comes with an AI assistant that serves visitors in any language and hands them to your
+            it comes with an AI assistant that serves visitors in any language and hands them to your
             team when they want a person.
           </p>
           <div className="mt-8 flex flex-wrap gap-3 print:hidden">
@@ -92,7 +90,7 @@ export default function QuotePage() {
           <p className="mt-2 max-w-2xl text-gray-600">Fixed-price packages, so you can choose the level of digital capability that matches your goals and budget.</p>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-3 print:grid-cols-3 print:gap-3">
-            {paidPackages.map(pkg => (
+            {quotePackages.map(pkg => (
               <article
                 key={pkg.id}
                 className={`relative flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 print:break-inside-avoid print:shadow-none print:p-3 ${pkg.popular ? 'ring-2 ring-vibrant-orange' : 'ring-gray-200'}`}
@@ -116,29 +114,13 @@ export default function QuotePage() {
               </article>
             ))}
           </div>
-
-          {quotePackages.filter(p => p.id === 'starter').map(pkg => (
-            <article key={pkg.id} className="mt-6 rounded-2xl border-2 border-dashed border-deep-blue/30 bg-white p-6 print:break-inside-avoid print:p-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <div>
-                  <h3 className="text-xl font-bold font-heading text-deep-blue">{pkg.name}</h3>
-                  <p className="text-sm font-medium text-vibrant-orange">{pkg.tagline}</p>
-                </div>
-                <p className="text-2xl font-bold text-deep-blue">{formatVuv(pkg.price)} <span className="text-sm font-normal text-gray-500">· {pkg.delivery}</span></p>
-              </div>
-              <p className="mt-3 text-sm text-gray-600">
-                Just getting started? Eligible small businesses, startups and community groups can access a special rate:{' '}
-                {pkg.includes.join(' · ')}. {pkg.note}
-              </p>
-            </article>
-          ))}
         </div>
       </section>
 
       {/* AI assistant */}
       <section aria-labelledby="assistant" className="section-padding print:py-4 print:px-0">
         <div className="container-max">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-vibrant-orange">Included from Essential upwards</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-vibrant-orange">Included in every package</p>
           <h2 id="assistant" className="mt-2 text-2xl md:text-3xl font-bold font-heading text-deep-blue">An AI assistant that looks after your visitors</h2>
           <p className="mt-3 max-w-3xl text-gray-600">
             Your website comes with a chat assistant trained on your organisation. It replies in the visitor’s own language, day and
@@ -172,21 +154,21 @@ export default function QuotePage() {
               <thead className="bg-deep-blue text-left text-white">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">Milestone</th>
-                  {paidPackages.map(p => <th key={p.id} scope="col" className="px-4 py-3 text-right font-semibold">{p.name}</th>)}
+                  {quotePackages.map(p => <th key={p.id} scope="col" className="px-4 py-3 text-right font-semibold">{p.name}</th>)}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 <tr>
                   <th scope="row" className="px-4 py-3 text-left font-medium">70% on acceptance (deposit to start)</th>
-                  {paidPackages.map(p => <td key={p.id} className="px-4 py-3 text-right tabular-nums">{(p.price * 0.7).toLocaleString('en-US')}</td>)}
+                  {quotePackages.map(p => <td key={p.id} className="px-4 py-3 text-right tabular-nums">{(p.price * 0.7).toLocaleString('en-US')}</td>)}
                 </tr>
                 <tr>
                   <th scope="row" className="px-4 py-3 text-left font-medium">30% on completion & handover</th>
-                  {paidPackages.map(p => <td key={p.id} className="px-4 py-3 text-right tabular-nums">{(p.price * 0.3).toLocaleString('en-US')}</td>)}
+                  {quotePackages.map(p => <td key={p.id} className="px-4 py-3 text-right tabular-nums">{(p.price * 0.3).toLocaleString('en-US')}</td>)}
                 </tr>
                 <tr className="bg-light-gray font-bold text-deep-blue">
                   <th scope="row" className="px-4 py-3 text-left">Total (VUV)</th>
-                  {paidPackages.map(p => <td key={p.id} className="px-4 py-3 text-right tabular-nums">{p.price.toLocaleString('en-US')}</td>)}
+                  {quotePackages.map(p => <td key={p.id} className="px-4 py-3 text-right tabular-nums">{p.price.toLocaleString('en-US')}</td>)}
                 </tr>
               </tbody>
             </table>

@@ -1,5 +1,11 @@
 # Changelog — pacific-wave-website
 
+## 2026-12-30 — [Claude Code] New package prices on /quote
+
+- Stephen: Essential 500,000 → 350,000, Professional 750,000 → 500,000 (still "Most popular"), Enterprise 1,000,000 → 700,000. Starter Special (350,000) removed, because it cost the same as Essential for less.
+- The 70/30 payment table follows from the prices. "From Essential upwards" now reads as every package. New test `tests/quote-packages.test.ts`.
+- Checks: types and lint clean, tests 169/171 with the same two training failures as before.
+
 ## 2026-12-10 — [Claude Code] Scheduler warnings fixed (Stephen approved)
 
 - PWD rankings LIVE: source `876fdde`, branch `claude/rankings-timeout-20261210` (based on the previous live 6a5d54c), deployment dpl_Ft4H7K7TCqK5bqwGuY18dcnQ5kEM; rollback dpl_2shosA4dNRF7nWygyaPd9yKaLFR4. Start the next PWD release from this branch: origin/main (e38d098, 1 Nov) is older than live.
